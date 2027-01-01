@@ -11,6 +11,8 @@ updates = ""
 source = "https://github.com/fighttechvn/huedock"
 # The colours a new user starts with: the id of a skin, or nothing to follow the wallpaper.
 skin = ""
+# How the panel of the pill is laid out: "board" (two columns, the whole month) or "journal" (one column, the day first).
+home = "board"
 # From Partner Center > Product identity, once the name is reserved. Until then the package is only good for looking at.
 store_identity = ""
 store_publisher = ""

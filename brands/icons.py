@@ -1,6 +1,6 @@
 """Draws the flat icon of a brand and everything Windows and the Store want of it: python brands/icons.py [Brand ...]
 
-Colours come from icon.txt of the brand: ground, glass, then the three tiles and the mark of the open one. Needs Pillow.
+icon.txt of the brand names the picture (dock or shelf) and six colours: ground, glass, then three tiles and a mark. Needs Pillow.
 """
 import sys
 from pathlib import Path
@@ -10,7 +10,7 @@ HERE = Path(__file__).parent
 BIG = 2048
 
 
-def draw(ground, glass, tiles, small=False):
+def dock(ground, glass, tiles, small=False):
     im = Image.new("RGBA", (BIG, BIG), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     at = lambda *v: [round(x * BIG) for x in v]
@@ -28,9 +28,33 @@ def draw(ground, glass, tiles, small=False):
     return im
 
 
+def shelf(ground, glass, tiles, small=False):
+    """A day as a round clock, standing on a shelf between two books."""
+    im = Image.new("RGBA", (BIG, BIG), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    at = lambda *v: [round(x * BIG) for x in v]
+    d.ellipse(at(0.03, 0.03, 0.97, 0.97), fill=ground)
+    board = 0.70
+    d.rounded_rectangle(at(0.15, board, 0.85, board + (0.09 if small else 0.065)), round(0.032 * BIG), fill=glass)
+    if small:
+        x, y, r, w = 0.43, 0.45, 0.25, 0.075
+        d.rounded_rectangle(at(0.70, 0.34, 0.81, board), round(0.03 * BIG), fill=tiles[1])
+    else:
+        x, y, r, w = 0.425, 0.475, 0.225, 0.045
+        d.rounded_rectangle(at(0.675, 0.33, 0.745, board), round(0.02 * BIG), fill=tiles[1])
+        d.rounded_rectangle(at(0.757, 0.43, 0.827, board), round(0.02 * BIG), fill=tiles[2])
+    d.ellipse(at(x - r, y - r, x + r, y + r), fill=tiles[0])
+    d.ellipse(at(x - r + 0.045, y - r + 0.045, x + r - 0.045, y + r - 0.045), fill=glass)
+    half = w / 2
+    d.rounded_rectangle(at(x - half, y - r * 0.60, x + half, y + half), round(half * BIG), fill=tiles[3])
+    d.rounded_rectangle(at(x - half, y - half, x + r * 0.50, y + half), round(half * BIG), fill=tiles[3])
+    return im
+
+
 def make(brand):
     folder = HERE / brand
-    ground, glass, *tiles = (folder / "icon.txt").read_text().split()
+    shape, ground, glass, *tiles = (folder / "icon.txt").read_text().split()
+    draw = {"dock": dock, "shelf": shelf}[shape]
     full, low = draw(ground, glass, tiles), draw(ground, glass, tiles, True)
     at = lambda n: (low if n <= 24 else full).resize((n, n), Image.LANCZOS)
     for d in ("Assets", "Package", "store"):

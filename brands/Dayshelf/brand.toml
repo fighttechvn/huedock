@@ -1,0 +1,14 @@
+# Everything that makes this build Dayshelf. What each key means is told in brands/Huedock/brand.toml.
+name = "Dayshelf"
+exe = "dayshelf"
+prefix = "Dayshelf"
+company = "TrangDuongStudio"
+updates = ""
+source = "https://github.com/fighttechvn/huedock"
+skin = "peach"
+home = "journal"
+# From Partner Center > Product identity, once the name is reserved. Until then the package is only good for looking at.
+store_identity = ""
+store_publisher = ""
+store_publisher_name = ""
+store_name = ""

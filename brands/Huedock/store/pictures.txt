@@ -1,0 +1,8 @@
+# name, view, skin, mode: what packaging/shots.ps1 draws for the Store, in this order
+1-home home lilac dark
+2-start start orchard light
+3-search search royal dark
+4-skins settings-look harbor light
+5-quick quick mint dark
+6-calendar calendar peach light
+7-weather weather frost light

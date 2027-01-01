@@ -11,10 +11,10 @@ param([Parameter(Mandatory)][string]$Msix, [Parameter(Mandatory)][string]$Brand,
 $ErrorActionPreference = 'Stop'
 if (-not $env:STORE_APP_ID) {
     throw @'
-Not submitted: the repository variable STORE_APP_ID is not set.
+Not submitted: the variable STORE_APP_ID is not set in the environment store-<Brand> of the repository.
 The Store API only updates an app that exists. By hand, once: reserve the name in Partner Center, make the first
 submission with the MSIX from the draft release, and wait until it is published. Then set the Store ID (12 characters,
-Partner Center > Product identity):  gh variable set STORE_APP_ID -R fighttechvn/huedock -b <Store ID>
+Partner Center > Product identity):  gh variable set STORE_APP_ID --env store-<Brand> -b <Store ID>
 '@
 }
 if ($env:STORE_APP_ID -notmatch '^[A-Za-z0-9]{12}$') { throw 'STORE_APP_ID must be the 12-character Store ID.' }

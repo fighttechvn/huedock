@@ -21,6 +21,8 @@ jobs:
     # The variable WINDOWS_RUNNER can name a machine of our own, as JSON: ["self-hosted","Windows","X64"].
     runs-on: ${{ fromJSON(vars.WINDOWS_RUNNER || '"windows-latest"') }}
     timeout-minutes: 90
+    outputs:
+      brands: ${{ steps.brands.outputs.list }}
     defaults:
       run:
         shell: pwsh
@@ -36,6 +38,11 @@ jobs:
           $version = [regex]::Match((Get-Content Cargo.toml -Raw), '(?m)^version = "(\d+\.\d+)').Groups[1].Value + ".${{ github.run_number }}"
           "VERSION=$version" | Add-Content $env:GITHUB_ENV
 
+      - id: brands
+        run: |
+          . ./packaging/tools.ps1
+          "list=$(ConvertTo-Json @(Get-Brands) -Compress)" | Add-Content $env:GITHUB_OUTPUT
+
       - uses: actions/cache@v4
         if: ${{ runner.environment == 'github-hosted' }}
         with:
@@ -48,6 +55,14 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked --keep-going
       - run: cargo test --workspace --locked
+      # What a brand chooses is compiled in, so the interface is tested once more for each of the others.
+      - name: The interface of the other brands
+        run: |
+          . ./packaging/tools.ps1
+          foreach ($brand in Get-Brands | Where-Object { $_ -ne 'Huedock' }) {
+              $env:BRAND = $brand
+              cargo test -p smooth-shell --locked; if ($LASTEXITCODE) { throw "Tests of $brand" }
+          }
 
       - name: A package for every brand
         run: |
@@ -66,7 +81,11 @@ jobs:
           }
 
       - name: Pictures
-        run: ./packaging/shots.ps1 -Exe (Resolve-Path publish/Huedock/msix/layout/huedock.exe) -Out "$PWD/shots"
+        run: |
+          . ./packaging/tools.ps1
+          foreach ($brand in Get-Brands) {
+              ./packaging/shots.ps1 -Brand $brand -Exe (Resolve-Path "publish/$brand/msix/layout/$((Get-Brand $brand).exe).exe") -Out "$PWD/shots/$brand"
+          }
 
       - name: Keep it in a draft release
         if: ${{ github.event_name != 'pull_request' }}
@@ -79,12 +98,31 @@ jobs:
           gh release create $tag --draft --target ${{ github.sha }} --title "Build $env:VERSION" --notes "Not for passing on: unsigned, made by the workflow." (Get-ChildItem out | ForEach-Object FullName)
           if ($LASTEXITCODE) { throw "No release" }
 
-      # Only the branch uat sends anything to the Store, and only for an app whose first submission was made by hand.
-      - name: Submit the update to the Store
-        if: ${{ github.event_name == 'push' && github.ref_name == 'uat' }}
+  # Only the branch uat sends anything to the Store, and only for an app whose first submission was made by hand. Each brand has
+  # an environment of its own, store-<Brand>, with the variable STORE_APP_ID and the key of the account that the app is in.
+  store:
+    needs: build
+    if: ${{ github.event_name == 'push' && github.ref_name == 'uat' }}
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        brand: ${{ fromJSON(needs.build.outputs.brands) }}
+    environment: store-${{ matrix.brand }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Submit the update
+        shell: pwsh
         env:
+          GH_TOKEN: ${{ github.token }}
+          BRAND: ${{ matrix.brand }}
           STORE_APP_ID: ${{ vars.STORE_APP_ID }}
           STORE_TENANT_ID: ${{ secrets.MSSTORE_TENANT_ID }}
           STORE_CLIENT_ID: ${{ secrets.MSSTORE_CLIENT_ID }}
           STORE_CLIENT_SECRET: ${{ secrets.MSSTORE_CLIENT_SECRET }}
-        run: ./packaging/store-submit.ps1 -Brand Huedock -Msix "publish/Huedock/msix/huedock-$env:VERSION.0.msix"
+        run: |
+          . ./packaging/tools.ps1
+          $exe = (Get-Brand $env:BRAND).exe
+          gh release download build-uat --pattern "$exe-*.msix" --dir msix; if ($LASTEXITCODE) { throw "No package of $env:BRAND" }
+          ./packaging/store-submit.ps1 -Brand $env:BRAND -Msix (Get-Item msix/*.msix).FullName

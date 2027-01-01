@@ -34,7 +34,7 @@ huedock --quit       ends it
 
 ```
 cargo build --release --locked -p smooth-shell      target\release\dock.exe, in the usual brand
-$env:BRAND = 'Sample'                               another folder of brands/
+$env:BRAND = 'Dayshelf'                             another folder of brands/
 ./packaging/build-msix.ps1 -Version 1.0.1.0         publish/<Brand>/msix, for the Store
 ```
 

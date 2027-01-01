@@ -1,0 +1,8 @@
+# name, view, skin, mode: what packaging/shots.ps1 draws for the Store, in this order
+1-day home peach light
+2-month month garden dark
+3-notices notes blush light
+4-clips clips clay dark
+5-skins settings-look sunny light
+6-start start herb dark
+7-quick quick blush dark

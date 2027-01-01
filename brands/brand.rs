@@ -3,7 +3,9 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 
 const USUAL: &str = "Huedock";
-const KEYS: [&str; 7] = ["name", "exe", "prefix", "company", "updates", "source", "skin"];
+const KEYS: [&str; 8] = ["name", "exe", "prefix", "company", "updates", "source", "skin", "home"];
+/// The layouts that crates/shell/src/views/home.rs knows.
+const HOMES: [&str; 2] = ["board", "journal"];
 
 pub struct Brand {
     #[allow(dead_code)]
@@ -31,5 +33,6 @@ pub fn read() -> Brand {
     }
     let plain = |k: &str| !values[k].is_empty() && values[k].bytes().all(|b| b.is_ascii_alphanumeric());
     assert!(plain("exe") && plain("prefix"), "brands/{which}/brand.toml: exe and prefix are letters and digits");
+    assert!(HOMES.contains(&values["home"].as_str()), "brands/{which}/brand.toml: home is one of {HOMES:?}");
     Brand { folder, values }
 }

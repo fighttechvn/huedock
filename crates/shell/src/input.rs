@@ -1160,7 +1160,7 @@ impl App {
             return;
         }
         let leaves = self.screens[n].surface(slot).filter(|s| s.page.out.leaves.zip(s.local(x, y)).is_some_and(|(r, (x, y))| r.contains(x, y)));
-        if let Some(whole) = leaves.map(|s| s.what == What::Calendar || self.st.month) {
+        if let Some(whole) = leaves.map(|s| s.what == What::Calendar || self.st.month || crate::views::whole_month(&self.st, self.screens[n].ctx)) {
             self.turned += turn.delta;
             let steps = self.turned / 120;
             if steps != 0 {
