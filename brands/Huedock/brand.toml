@@ -11,3 +11,8 @@ updates = ""
 source = "https://github.com/fighttechvn/huedock"
 # The colours a new user starts with: the id of a skin, or nothing to follow the wallpaper.
 skin = ""
+# From Partner Center > Product identity, once the name is reserved. Until then the package is only good for looking at.
+store_identity = ""
+store_publisher = ""
+store_publisher_name = ""
+store_name = ""

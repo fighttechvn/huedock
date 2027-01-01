@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Filled in by build-msix.ps1. -->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+  xmlns:uap7="http://schemas.microsoft.com/appx/manifest/uap/windows10/7"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap uap3 uap7 desktop rescap">
+
+  <Identity Name="$IDENTITY$" Publisher="$PUBLISHER$" Version="$VERSION$" ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>$DISPLAY_NAME$</DisplayName>
+    <PublisherDisplayName>$PUBLISHER_NAME$</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.22000.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+$LANGUAGES$
+  </Resources>
+
+  <Applications>
+    <Application Id="App" Executable="$EXE$.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="$APP_NAME$"
+        Description="$DESCRIPTION$"
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
+      </uap:VisualElements>
+      <Extensions>
+        <!-- "Start with Windows" (crates/shell/src/install.rs, TASK). Off until the person turns it on. -->
+        <desktop:Extension Category="windows.startupTask" Executable="$EXE$.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="AutoStart" Enabled="false" DisplayName="$APP_NAME$" />
+        </desktop:Extension>
+        <!-- For "--restore" and "--quit" from a terminal. -->
+        <uap3:Extension Category="windows.appExecutionAlias" Executable="$EXE$.exe" EntryPoint="Windows.FullTrustApplication">
+          <uap3:AppExecutionAlias>
+            <desktop:ExecutionAlias Alias="$EXE$.exe" />
+          </uap3:AppExecutionAlias>
+        </uap3:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <!-- Weather, calendars and the other things a person can switch on. -->
+    <Capability Name="internetClient" />
+    <!-- The player that is running: title, picture, pause, next. -->
+    <uap7:Capability Name="globalMediaControl" />
+    <!-- The bar stands in the place of the taskbar, which only a desktop program can do. -->
+    <rescap:Capability Name="runFullTrust" />
+    <!-- Messages in the pill. Windows asks the person first. -->
+    <uap3:Capability Name="userNotificationListener" />
+    <!-- Weather where you are, if the person chooses that; Windows asks first. -->
+    <DeviceCapability Name="location" />
+    <!-- The tiles for Wi-Fi, Bluetooth and airplane mode. -->
+    <DeviceCapability Name="radios" />
+  </Capabilities>
+</Package>

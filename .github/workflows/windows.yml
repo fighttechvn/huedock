@@ -1,0 +1,80 @@
+name: windows
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write # the draft release with the packages
+
+env:
+  # These replace the flags in .cargo/config.toml, so what is there is here too.
+  RUSTFLAGS: -Dwarnings -Ctarget-feature=+crt-static
+
+jobs:
+  build:
+    # The variable WINDOWS_RUNNER can name a machine of our own, as JSON: ["self-hosted","Windows","X64"].
+    runs-on: ${{ fromJSON(vars.WINDOWS_RUNNER || '"windows-latest"') }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tools and version
+        run: |
+          . ./packaging/tools.ps1
+          if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) { throw "Rust is not on this machine: https://rustup.rs" }
+          cargo --version; if ($LASTEXITCODE) { throw "cargo does not run" }
+          Write-Host (Get-KitTool makeappx.exe) (Get-KitTool makepri.exe)
+          $version = [regex]::Match((Get-Content Cargo.toml -Raw), '(?m)^version = "(\d+\.\d+)').Groups[1].Value + ".${{ github.run_number }}"
+          "VERSION=$version" | Add-Content $env:GITHUB_ENV
+
+      - uses: actions/cache@v4
+        if: ${{ runner.environment == 'github-hosted' }}
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: windows-${{ hashFiles('Cargo.lock') }}
+
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --locked --keep-going
+      - run: cargo test --workspace --locked
+
+      - name: A package for every brand
+        run: |
+          . ./packaging/tools.ps1
+          $ErrorActionPreference = "Stop"
+          foreach ($brand in Get-Brands) {
+              $b = Get-Brand $brand
+              ./packaging/build-msix.ps1 -Brand $brand -Version "$env:VERSION.0"
+              $exe = "publish/$brand/msix/layout/$($b.exe).exe"
+              $said = & $exe --version
+              if ($said -notlike "$($b.name) *") { throw "$brand calls itself '$said'" }
+              ./packaging/check-packages.ps1 -Brand $brand -Msix "publish/$brand/msix/$($b.exe)-$env:VERSION.0.msix"
+              New-Item -ItemType Directory -Force out | Out-Null
+              Copy-Item "publish/$brand/msix/*.msix" out
+              Copy-Item $exe "out/$($b.exe)-$env:VERSION-x64.exe"
+          }
+
+      - name: Pictures
+        run: ./packaging/shots.ps1 -Exe (Resolve-Path publish/Huedock/msix/layout/huedock.exe) -Out "$PWD/shots"
+
+      - name: Keep it in a draft release
+        if: ${{ github.event_name != 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "build-${{ github.ref_name }}" -replace '[^A-Za-z0-9.-]', '-'
+          gh release list --json name,isDraft,tagName | ConvertFrom-Json | Where-Object { $_.isDraft -and $_.tagName -eq $tag } | ForEach-Object { gh release delete $tag --yes }
+          Compress-Archive shots/* out/shots.zip -Force
+          gh release create $tag --draft --target ${{ github.sha }} --title "Build $env:VERSION" --notes "Not for passing on: unsigned, made by the workflow." (Get-ChildItem out | ForEach-Object FullName)
+          if ($LASTEXITCODE) { throw "No release" }

@@ -1,7 +1,17 @@
 # Changes
 
-What is under a version here becomes the text of its release, and what the program shows before it updates. So it is written for
-those who use Smooth: what they will notice, in plain words.
+## Huedock 1.0.0
+
+Made from Smooth 0.7.1.
+
+- 22 colour skins, each light and dark, under *Settings → Appearance*. Without one the colours follow the wallpaper, as before.
+- Name, icon, program file and the place of the settings are its own, so it can stand beside Smooth. All of it comes from `brands/`.
+- It does not look for new versions by itself: the Store does that.
+- *Settings → About* leads to the complete source code.
+
+# Changes of Smooth, before Huedock
+
+Written by its authors. “Smooth” is the program they describe.
 
 ## 0.7.1
 
