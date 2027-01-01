@@ -1451,10 +1451,12 @@ impl Config {
         let ours = toml::Table::try_from(Config::default()).ok()?;
         t.iter().any(|(k, v)| v.is_table() && ours.contains_key(k)).then(|| Config::parse(text.trim_start_matches('\u{feff}')))
     }
-    /// The same with one thing changed, written like `status.date="full"`.
+    /// The same with one thing changed, written like `status.date="full"`. A word does without the quotes, which a
+    /// command line tends to lose.
     pub fn with(&self, change: &str) -> Option<Config> {
         let mut t = toml::Table::try_from(self).ok()?;
-        let new = change.parse::<toml::Table>().ok()?;
+        let quoted = || change.split_once('=').and_then(|(k, v)| format!("{k}={}", toml::Value::from(v.trim())).parse::<toml::Table>().ok());
+        let new = change.parse::<toml::Table>().ok().or_else(quoted)?;
         for (section, keys) in new {
             t.get_mut(&section)?.as_table_mut()?.extend(keys.try_into::<toml::Table>().ok()?);
         }
@@ -1575,6 +1577,8 @@ mod tests {
         let c = Config::default().with("status.date = \"full\"").unwrap();
         assert_eq!(c.status, Status { date: DateShows::Full, ..Default::default() });
         assert_eq!((c.bar, c.general), Default::default());
+        assert_eq!(Config::default().with("status.date=full").unwrap().status.date, DateShows::Full);
+        assert_eq!(Config::default().with("look.skin=lilac").unwrap().look.skin, "lilac");
         assert!(Config::default().with("nothing.date = 1").is_none() && Config::default().with("full").is_none());
     }
     #[test]

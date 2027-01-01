@@ -3,6 +3,7 @@
   Draws the interface into files, without touching the screen: every skin, the pictures for the Store, and some languages.
 .DESCRIPTION
   Everything in them is made up by crates/shell/src/render.rs. What does not fit is listed in notes.txt.
+  The pictures for the Store are 3840x2160, the largest it takes, of a screen of 1600x900.
 #>
 param([Parameter(Mandatory)][string]$Exe, [Parameter(Mandatory)][string]$Out, [string]$Walls = "")
 $ErrorActionPreference = "Stop"
@@ -18,6 +19,7 @@ function Draw([string]$file, [string[]]$words) {
     if (-not $p.WaitForExit(60000)) { $p.Kill(); throw "Drawing $file takes too long" }
     $said = Get-Content $err -Raw; Remove-Item $err
     if (-not (Test-Path $file)) { throw "No picture $file ($($words -join ' ')): $said" }
+    if ($said -match "no such setting|unknown view") { throw "$(Split-Path -Leaf $file): $($said.Trim())" }
     if ($said) { $notes.Add("$(Split-Path -Leaf $file): $($said.Trim())") }
 }
 
@@ -34,7 +36,7 @@ $store = @(
     @('7-weather', 'weather', 'frost', 'light'), @('8-switcher', 'switcher', 'cab', 'dark'))
 foreach ($x in $store) {
     $more = if ($x[3] -eq 'light') { @('light') } else { @() }
-    Draw "$Out/store/$($x[0]).png" (@('bar', "open=$($x[1])", "set=look.skin=$($x[2])", "wall=`"$Walls/$($x[2])-$($x[3]).png`"") + $more)
+    Draw "$Out/store/$($x[0]).png" (@('bar', 'whole', 'screen=1600x900', 'scale=2.4', "open=$($x[1])", "set=look.skin=$($x[2])", "wall=`"$Walls/$($x[2])-$($x[3]).png`"") + $more)
 }
 foreach ($l in 'vi', 'de', 'ja', 'ar', 'hi') { Draw "$Out/languages/$l.png" @('settings-look', $l, 'set=look.skin=sage') }
 foreach ($m in 'light', 'dark') { Draw "$Out/languages/contrast-$m.png" (@('settings-look', 'contrast', 'set=look.skin=sage') + $(if ($m -eq 'light') { @('light') } else { @() })) }
