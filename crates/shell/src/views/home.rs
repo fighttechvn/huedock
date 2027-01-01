@@ -681,7 +681,11 @@ fn timer(ui: &mut Ui, r: Rect) {
     ui.spot(a, tr("Set a timer"), 10.0, Act::Field(Field::Timer)).role = Role::Field;
     ui.icon_button(a.cut_left(24.0).center(28.0, 28.0), g::TIMER, tr("Stopwatch"), Act::Stopwatch).tip = Some(tr("Stopwatch").into());
     a.cut_left(4.0);
-    ui.edit(a, Field::Timer, tr("Timer: 1h 30…"), 13.0);
+    // Where the word for it is long, the example alone says enough.
+    let hint = tr("Timer: 1h 30…");
+    let short = hint.split_once([':', '：']).map_or(hint, |(_, example)| example.trim_start());
+    let hint = if ui.p.measure(hint, 13.0, 400) > a.w { short } else { hint };
+    ui.edit(a, Field::Timer, hint, 13.0);
 }
 
 fn rows(st: &State, t: Tab) -> usize {

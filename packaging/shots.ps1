@@ -24,16 +24,17 @@ function Draw([string]$file, [string[]]$words) {
     if ($said) { $notes.Add("$(Split-Path -Leaf $file): $($said.Trim())") }
 }
 
+# With floating panels, as they then open above the whole bar and keep clear of it.
 foreach ($s in $skins) {
     foreach ($mode in 'dark', 'light') {
         $more = if ($mode -eq 'light') { @('light') } else { @() }
-        Draw "$Out/skins/$s-$mode.png" (@('bar', 'open=home', "set=look.skin=$s", "wall=`"$Walls/$s-$mode.png`"") + $more)
+        Draw "$Out/skins/$s-$mode.png" (@('bar', 'open=home', "set=look.skin=$s", "set=bar.floating_panels=true", "wall=`"$Walls/$s-$mode.png`"") + $more)
     }
 }
 $store = @(Get-Content "$root/brands/$Brand/store/pictures.txt" -Encoding utf8 | Where-Object { $_ -and $_ -notmatch '^#' } | ForEach-Object { , (-split $_) })
 foreach ($x in $store) {
     $more = if ($x[3] -eq 'light') { @('light') } else { @() }
-    Draw "$Out/store/$($x[0]).png" (@('bar', 'whole', 'screen=1600x900', 'scale=2.4', "open=$($x[1])", "set=look.skin=$($x[2])", "wall=`"$Walls/$($x[2])-$($x[3]).png`"") + $more)
+    Draw "$Out/store/$($x[0]).png" (@('bar', 'whole', 'screen=1600x900', 'scale=2.4', "open=$($x[1])", "set=look.skin=$($x[2])", "set=bar.floating_panels=true", "wall=`"$Walls/$($x[2])-$($x[3]).png`"") + $more)
 }
 foreach ($l in 'vi', 'de', 'ja', 'ar', 'hi') { Draw "$Out/languages/$l.png" @('settings-look', $l, 'set=look.skin=sage') }
 foreach ($m in 'light', 'dark') { Draw "$Out/languages/contrast-$m.png" (@('settings-look', 'contrast', 'set=look.skin=sage') + $(if ($m -eq 'light') { @('light') } else { @() })) }
