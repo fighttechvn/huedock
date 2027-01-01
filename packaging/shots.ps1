@@ -33,7 +33,7 @@ foreach ($s in $skins) {
 $store = @(
     @('1-home', 'home', 'lilac', 'dark'), @('2-start', 'start', 'orchard', 'light'), @('3-search', 'search', 'royal', 'dark'),
     @('4-skins', 'settings-look', 'harbor', 'light'), @('5-quick', 'quick', 'mint', 'dark'), @('6-calendar', 'calendar', 'peach', 'light'),
-    @('7-weather', 'weather', 'frost', 'light'), @('8-switcher', 'switcher', 'cab', 'dark'))
+    @('7-weather', 'weather', 'frost', 'light'))
 foreach ($x in $store) {
     $more = if ($x[3] -eq 'light') { @('light') } else { @() }
     Draw "$Out/store/$($x[0]).png" (@('bar', 'whole', 'screen=1600x900', 'scale=2.4', "open=$($x[1])", "set=look.skin=$($x[2])", "wall=`"$Walls/$($x[2])-$($x[3]).png`"") + $more)
