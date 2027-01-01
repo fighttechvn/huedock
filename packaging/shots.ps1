@@ -11,7 +11,7 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 if (-not $Walls) { $Walls = Join-Path $root "brands/wallpapers" }
 $skins = [regex]::Matches((Get-Content "$root/crates/shapes/src/skin.rs" -Raw), 'skin\("(\w+)", "') | ForEach-Object { $_.Groups[1].Value }
-New-Item -ItemType Directory -Force "$Out/skins", "$Out/store", "$Out/languages", "$Out/home" | Out-Null
+New-Item -ItemType Directory -Force "$Out/skins", "$Out/store", "$Out/languages", "$Out/pro", "$Out/home" | Out-Null
 $notes = [Collections.Generic.List[string]]::new()
 
 function Draw([string]$file, [string[]]$words) {
