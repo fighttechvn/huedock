@@ -37,11 +37,13 @@ foreach ($x in $store) {
 }
 foreach ($l in 'vi', 'de', 'ja', 'ar', 'hi') { Draw "$Out/languages/$l.png" @('settings-look', $l, 'set=look.skin=sage') }
 foreach ($m in 'light', 'dark') { Draw "$Out/languages/contrast-$m.png" (@('settings-look', 'contrast', 'set=look.skin=sage') + $(if ($m -eq 'light') { @('light') } else { @() })) }
+foreach ($l in 'en', 'vi', 'de', 'ar') { foreach ($v in 'settings-pro', 'pro') { Draw "$Out/pro/$v-$l.png" @($v, $l) } }
+Draw "$Out/pro/light.png" @('settings-pro', 'light')
 # The home panel where it has little room, turned around, and with plain colours.
 foreach ($x in @('home', 'screen=1920x1080'), @('notes-many', 'screen=1920x1080'), @('home', 'screen=1366x768'), @('home', 'screen=1280x617'), @('month', 'screen=1366x768'), @('home', 'screen=800x1280'),
     @('newer', 'screen=1920x1080', 'light'), @('home', 'ar', 'light'), @('home', 'vi'), @('home', 'de', '12h'), @('home', 'contrast')) {
     Draw "$Out/home/$(($x -join '-') -replace 'screen=', '').png" $x
 }
 $notes | Set-Content "$Out/notes.txt" -Encoding utf8
-Write-Host "$($skins.Count * 2 + $store.Count + 18) pictures, $($notes.Count) notes"
+Write-Host "$($skins.Count * 2 + $store.Count + 27) pictures, $($notes.Count) notes"
 $notes | ForEach-Object { Write-Host "  $_" }

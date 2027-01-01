@@ -1200,32 +1200,35 @@ mod tests {
         // Only the first day counts, also when it is today.
         assert_eq!(p("Today read the Monday report"), Some(("read the Monday report".into(), t)));
     }
-    /// The Store shows one event and one sum to type, in every language: both have to work.
+    /// The Store shows what to type, in every language: an event in both listings, a sum in one. All have to work.
     #[test]
     fn what_the_store_listings_say() {
         let t = Date::new(2026, 12, 24);
-        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../brands/Huedock/store");
+        let brands = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../brands");
         let (mut read_all, mut wrong) = (0, Vec::new());
-        for file in std::fs::read_dir(dir).unwrap().flatten().map(|f| f.path()).filter(|f| f.extension().is_some_and(|e| e == "json")) {
-            let lang = file.file_stem().unwrap().to_str().unwrap().trim_start_matches("listing.").replace("zh", "zh-cn");
-            let text: serde_json::Value = serde_json::from_slice(&std::fs::read(&file).unwrap()).unwrap();
-            let text = text["description"].as_str().unwrap();
-            let words = say(&[&lang]);
-            let inside = |l: &str| l.split(['"', '“', '”', '„', '«', '»', '「', '」']).nth(1).map(str::to_string);
-            let event = text.lines().filter(|l| l.contains("3") || l.contains("15")).filter_map(inside).find_map(|e| read(&words, &e, t, t)).map(|e| (e.day, e.minutes));
-            if event != Some((t.add(1), Some(900))) {
-                wrong.push(format!("{lang}: event {event:?}"));
+        for (brand, minutes, has_sum) in [("Huedock", 15 * 60, true), ("Dayshelf", 16 * 60, false)] {
+            let files = std::fs::read_dir(brands.join(brand).join("store")).unwrap().flatten().map(|f| f.path());
+            for file in files.filter(|f| f.extension().is_some_and(|e| e == "json")) {
+                let lang = file.file_stem().unwrap().to_str().unwrap().trim_start_matches("listing.");
+                let lang = if lang == "zh" { "zh-cn" } else { lang };
+                let text: serde_json::Value = serde_json::from_slice(&std::fs::read(&file).unwrap()).unwrap();
+                let text = text["description"].as_str().unwrap();
+                let words = say(&[lang]);
+                let inside = |l: &str| l.split(['"', '“', '”', '„', '«', '»', '「', '」']).nth(1).map(str::to_string);
+                let event = text.lines().filter_map(inside).filter_map(|e| read(&words, &e, t, t)).find(|e| e.minutes.is_some()).map(|e| (e.day, e.minutes));
+                if event != Some((t.add(1), Some(minutes))) {
+                    wrong.push(format!("{brand} {lang}: event {event:?}"));
+                }
+                let before = text.lines().find_map(|l| l.split_once("+ 90")).map(|(before, _)| before);
+                // The word for today is the last one or the last two before the plus.
+                let works = before.is_some_and(|b| b.char_indices().any(|(i, _)| total(&words, &format!("{}+ 90", &b[i..]), t) == Some(Sum::Day(t.add(90)))));
+                if works != has_sum {
+                    wrong.push(format!("{brand} {lang}: sum {before:?}"));
+                }
+                read_all += 1;
             }
-            let line = text.lines().find(|l| l.contains("+ 90")).unwrap();
-            let before = line.split("+ 90").next().unwrap();
-            // The word for today is the last one or the last two before the plus.
-            let works = before.char_indices().any(|(i, _)| total(&words, &format!("{}+ 90", &before[i..]), t) == Some(Sum::Day(t.add(90))));
-            if !works {
-                wrong.push(format!("{lang}: sum {line}"));
-            }
-            read_all += 1;
         }
-        assert!(read_all >= 17 && wrong.is_empty(), "{read_all} {wrong:#?}");
+        assert!(read_all == 80 && wrong.is_empty(), "{read_all} {wrong:#?}");
     }
     #[test]
     fn sums_with_days() {

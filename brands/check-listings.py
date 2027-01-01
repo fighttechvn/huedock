@@ -3,9 +3,13 @@ import difflib, json, pathlib, re, sys
 
 KEYS = ["title", "shortTitle", "shortDescription", "description", "releaseNotes", "features", "captions", "keywords"]
 here, bad, seen = pathlib.Path(__file__).parent, [], {}
+# The languages of the program. Simplified Chinese is "zh" here, as the Store falls back to it from any other Chinese.
+LANGUAGES = {"zh" if p.stem == "zh-cn" else p.stem for p in (here.parent / "crates/core/src/lang").glob("*.txt")}
 for toml in sorted(here.glob("*/brand.toml")):
     brand = toml.parent.name
     files = sorted(toml.parent.glob("store/listing.*.json"))
+    if missing := LANGUAGES - {f.name.split(".")[1] for f in files}:
+        bad.append(f"{brand}: no text in {' '.join(sorted(missing))}")
     for f in files:
         d, no = json.loads(f.read_text("utf8")), lambda why: bad.append(f"{brand} {f.name}: {why}")
         seen[brand, f.name] = d

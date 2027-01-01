@@ -1522,7 +1522,7 @@ fn pro_page(l: &mut List) {
         pro::Stage::Failed(t) if p.plans.is_empty() => l.button(tr("Prices"), crate::pro::trouble(t), tr("Look again"), Act::Plans),
         pro::Stage::Failed(t) => l.note(crate::pro::trouble(t)),
     }
-    l.note(tr("Card, Apple Pay or Google Pay, on the secure page of Polar. The receipt and your key come by e-mail. Money back within 14 days."));
+    l.note(tr("Card, Apple Pay or Google Pay, on the secure page of Polar. The receipt and your key come by e-mail. Money back within 7 days."));
     l.section(tr("I have a licence key"));
     l.field(tr("Licence key"), tr("It works on up to 3 PCs"), Field::Licence, tr("Paste it here"));
     if !st.draft(Field::Licence).trim().is_empty() {

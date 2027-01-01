@@ -64,8 +64,7 @@ $sub.applicationPackages = @($sub.applicationPackages) + [pscustomobject]@{
     fileName = $file.Name; fileStatus = 'PendingUpload'; minimumDirectXVersion = 'None'; minimumSystemRam = 'None' }
 $texts = Join-Path (Split-Path -Parent $PSScriptRoot) "brands/$Brand/store"
 foreach ($lang in $sub.listings.PSObject.Properties.Name) {
-    $from = Join-Path $texts "listing.$($lang.Split('-')[0].ToLowerInvariant()).json"
-    if (-not (Test-Path $from)) { $from = Join-Path $texts 'listing.en.json' }
+    $from = $lang.ToLowerInvariant(), $lang.Split('-')[0].ToLowerInvariant(), 'en' | ForEach-Object { Join-Path $texts "listing.$_.json" } | Where-Object { Test-Path $_ } | Select-Object -First 1
     $sub.listings.$lang.baseListing.releaseNotes = (Get-Content $from -Raw -Encoding utf8 | ConvertFrom-Json).releaseNotes
 }
 $sub = Invoke-Store PUT "$api/submissions/$id" $sub

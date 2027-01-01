@@ -991,7 +991,7 @@ fn demo(dark: bool, wall: Option<&str>, accent: Option<Color>) -> State {
     }
     st.pro.open = true;
     let plan = |id: &str, price: &str| smooth_core::pro::Plan { id: id.into(), label: String::new(), price: price.into(), days: None };
-    st.pro.plans = vec![plan("monthly", "$2.99"), plan("yearly", "$14.99"), plan("lifetime", "$24.99")];
+    st.pro.plans = vec![plan("monthly", "$5.99"), plan("yearly", "$17.99"), plan("lifetime", "$29.99")];
     st.colour(dark, st.accent);
     let app = |id: &str, name: &str, t: &str| os::apps::App { id: id.into(), name: name.into(), target: t.into(), ..Default::default() };
     st.apps = vec![
