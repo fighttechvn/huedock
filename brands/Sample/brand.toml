@@ -1,0 +1,8 @@
+# A second name, to prove that nothing of the first one is written into the code. Copy this folder for a real one.
+name = "Panelglow"
+exe = "panelglow"
+prefix = "Panelglow"
+company = "Panelglow"
+updates = ""
+source = "https://github.com/fighttechvn/huedock"
+skin = "orchard"

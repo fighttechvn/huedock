@@ -1,6 +1,7 @@
 //! Everything written outside the data folder: starting with Windows, the installed copy, and
 //! the connection to Claude Code. All of it belongs to the current user and can be undone.
 use crate::win::{call, Call};
+use smooth_core::brand::{EXE, ID, PREFIX};
 use smooth_core::i18n::{pair, tr};
 use smooth_core::store::write_atomic;
 use smooth_core::APP;
@@ -10,7 +11,8 @@ use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::Duration;
-use windows::core::{w, Error, HSTRING};
+use windows::core::{Error, HSTRING};
+use windows::ApplicationModel::{StartupTask, StartupTaskState};
 use windows::Win32::Foundation::E_FAIL;
 use windows::Win32::System::Com::{CoInitializeEx, COINIT_APARTMENTTHREADED};
 use windows::Win32::System::Registry::HKEY_CURRENT_USER;
@@ -22,7 +24,12 @@ type Done = windows::core::Result<()>;
 const RUN: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 /// Task Manager's switch for it.
 const APPROVED: &str = r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
-const REMOVE: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Smooth";
+/// What *Installed apps* in Windows knows about the installed copy.
+fn remove() -> String {
+    format!(r"Software\Microsoft\Windows\CurrentVersion\Uninstall\{PREFIX}")
+}
+/// The task that starts the package with Windows, as its manifest calls it.
+const TASK: &str = "AutoStart";
 
 fn exe() -> PathBuf {
     std::env::current_exe().unwrap_or_default()
@@ -36,18 +43,43 @@ fn starts(entry: &str) -> bool {
     let there = |p: &str| Path::new(p).is_file();
     there(&smooth_core::removal::split(entry, there).0)
 }
+/// The page of the Windows settings where the rest is up to the user.
+fn show(page: &str) -> Done {
+    util::open(page).then_some(()).ok_or_else(|| E_FAIL.into())
+}
+/// In a package the registry is a copy nobody else sees, and Windows asks the manifest what to start.
+fn task() -> windows::core::Result<StartupTask> {
+    StartupTask::GetAsync(&HSTRING::from(TASK))?.join()
+}
 pub fn autostart() -> bool {
+    if util::packaged() {
+        return task().and_then(|t| t.State()).is_ok_and(|s| matches!(s, StartupTaskState::Enabled | StartupTaskState::EnabledByPolicy));
+    }
     let off = util::reg_bytes(HKEY_CURRENT_USER, APPROVED, APP).is_some_and(|b| b.first().is_some_and(|b| b & 1 != 0));
     !off && util::reg_text(HKEY_CURRENT_USER, RUN, APP).is_some_and(|e| starts(&e))
 }
 /// The copy that was to start with Windows is gone or lies elsewhere now: then it is this one. Another copy that is
 /// still there was chosen, and stays.
 pub fn mend_autostart() {
+    if util::packaged() {
+        return;
+    }
     if util::reg_text(HKEY_CURRENT_USER, RUN, APP).is_some_and(|e| !starts(&e)) {
         let _ = util::reg_set_text(HKEY_CURRENT_USER, RUN, APP, &format!("\"{}\"", exe().display()));
     }
 }
 pub fn set_autostart(on: bool) -> Done {
+    if util::packaged() {
+        let t = task()?;
+        if !on {
+            return t.Disable();
+        }
+        // Whoever has switched it off in Windows has to switch it on there again: then this opens the right page.
+        return match t.RequestEnableAsync()?.join()? {
+            StartupTaskState::Enabled | StartupTaskState::EnabledByPolicy => Ok(()),
+            _ => show("ms-settings:startupapps"),
+        };
+    }
     util::reg_delete(HKEY_CURRENT_USER, APPROVED, APP);
     if on {
         util::reg_set_text(HKEY_CURRENT_USER, RUN, APP, &format!("\"{}\"", exe().display()))
@@ -61,10 +93,10 @@ fn folder(var: &str, rest: &str) -> PathBuf {
     PathBuf::from(std::env::var_os(var).unwrap_or_default()).join(rest)
 }
 fn home() -> PathBuf {
-    folder("LOCALAPPDATA", r"Programs\Smooth")
+    folder("LOCALAPPDATA", "Programs").join(APP)
 }
 fn shortcut() -> PathBuf {
-    folder("APPDATA", r"Microsoft\Windows\Start Menu\Programs\Smooth.lnk")
+    folder("APPDATA", r"Microsoft\Windows\Start Menu\Programs").join(format!("{APP}.lnk"))
 }
 
 /// Ask the running copy to leave, and wait until its file is free.
@@ -81,7 +113,7 @@ fn stop(file: &Path) -> Done {
 
 /// Whether this is the installed copy, and not one that runs from where it was downloaded to.
 pub fn installed() -> bool {
-    exe() == home().join("smooth.exe")
+    util::packaged() || exe() == home().join(EXE)
 }
 /// Install from inside the running program. A second process does it, as this one has to leave for the installed copy.
 pub fn begin() -> Done {
@@ -89,9 +121,12 @@ pub fn begin() -> Done {
 }
 /// Copy this program to the user's programs, with a shortcut and an entry in Installed apps.
 pub fn install() -> Done {
+    if util::packaged() {
+        return Ok(());
+    }
     // Shortcuts are written by a COM object.
     unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok()? };
-    let (from, to) = (exe(), home().join("smooth.exe"));
+    let (from, to) = (exe(), home().join(EXE));
     if from != to {
         stop(&to)?;
         std::fs::create_dir_all(home()).map_err(wrong)?;
@@ -103,15 +138,15 @@ pub fn install() -> Done {
     for (k, v) in [
         ("DisplayName", APP),
         ("DisplayVersion", env!("CARGO_PKG_VERSION")),
-        ("Publisher", env!("CARGO_PKG_AUTHORS")),
+        ("Publisher", smooth_core::brand::COMPANY),
         ("DisplayIcon", &path),
         ("InstallLocation", &home().to_string_lossy()),
         ("UninstallString", &format!("\"{path}\" --uninstall")),
     ] {
-        util::reg_set_text(HKEY_CURRENT_USER, REMOVE, k, v)?;
+        util::reg_set_text(HKEY_CURRENT_USER, &remove(), k, v)?;
     }
     for (k, v) in [("EstimatedSize", size), ("NoModify", 1), ("NoRepair", 1)] {
-        util::reg_set_u32(HKEY_CURRENT_USER, REMOVE, k, v)?;
+        util::reg_set_u32(HKEY_CURRENT_USER, &remove(), k, v)?;
     }
     if from != to {
         // From now on Windows starts the installed copy, not the downloaded one.
@@ -127,22 +162,25 @@ pub fn install() -> Done {
 
 /// After an update: *Installed apps* in Windows should show the version that is there now.
 pub fn refresh() {
-    let to = home().join("smooth.exe");
-    if exe() != to || util::reg_text(HKEY_CURRENT_USER, REMOVE, "DisplayVersion").is_none() {
+    let to = home().join(EXE);
+    if exe() != to || util::reg_text(HKEY_CURRENT_USER, &remove(), "DisplayVersion").is_none() {
         return;
     }
     let size = to.metadata().map(|m| m.len() / 1024).unwrap_or(0) as u32;
-    let _ = util::reg_set_text(HKEY_CURRENT_USER, REMOVE, "DisplayVersion", env!("CARGO_PKG_VERSION"));
-    let _ = util::reg_set_u32(HKEY_CURRENT_USER, REMOVE, "EstimatedSize", size);
+    let _ = util::reg_set_text(HKEY_CURRENT_USER, &remove(), "DisplayVersion", env!("CARGO_PKG_VERSION"));
+    let _ = util::reg_set_u32(HKEY_CURRENT_USER, &remove(), "EstimatedSize", size);
 }
 
 /// Undo all of it. Settings and lists are deleted only when the user says so.
 pub fn uninstall() -> Done {
+    if util::packaged() {
+        return show("ms-settings:appsfeatures");
+    }
     let ask = |text: &str, kind| unsafe { MessageBoxW(None, &HSTRING::from(text), &HSTRING::from(APP), kind | MB_SETFOREGROUND) };
     if ask(tr("Remove Smooth from this computer?"), MB_YESNO | MB_ICONQUESTION) != IDYES {
         return Ok(());
     }
-    let to = home().join("smooth.exe");
+    let to = home().join(EXE);
     call(Call::Quit);
     std::thread::sleep(Duration::from_millis(1500));
     taskbar::restore();
@@ -155,9 +193,9 @@ pub fn uninstall() -> Done {
     set_autostart(false)?;
     let _ = std::fs::remove_file(shortcut());
     crate::update::clean_beside(&to);
-    util::reg_delete_tree(HKEY_CURRENT_USER, REMOVE);
+    util::reg_delete_tree(HKEY_CURRENT_USER, &remove());
     // A folder chosen by a variable may hold more than our files.
-    let ours = std::env::var_os("SMOOTH_HOME").is_none() && util::data_dir().exists();
+    let ours = std::env::var_os("SHELL_HOME").is_none() && util::data_dir().exists();
     if ours && ask(tr("Delete your settings, notes and lists too?"), MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) == IDYES {
         let _ = std::fs::remove_dir_all(util::data_dir());
     } else if ours {
@@ -177,11 +215,11 @@ pub fn uninstall() -> Done {
 }
 
 pub fn failed(e: &Error) {
-    if std::env::var_os("SMOOTH_TEST").is_some() {
+    if std::env::var_os("SHELL_TEST").is_some() {
         return eprintln!("{e}");
     }
     unsafe {
-        MessageBoxW(None, &HSTRING::from(e.message()), w!("Smooth"), MB_OK | MB_ICONERROR);
+        MessageBoxW(None, &HSTRING::from(e.message()), &HSTRING::from(APP), MB_OK | MB_ICONERROR);
     }
 }
 
@@ -201,7 +239,7 @@ fn claude_account() -> String {
 }
 /// How the settings of Claude Code were before Smooth first changed them.
 fn before_us(settings: &Path) -> PathBuf {
-    settings.with_extension("json.before-smooth")
+    settings.with_extension(format!("json.before-{ID}"))
 }
 /// The status line the user had before, which keeps working.
 fn earlier_line() -> PathBuf {
@@ -229,13 +267,21 @@ fn line_of(m: &serde_json::Map<String, serde_json::Value>) -> Option<&str> {
 }
 /// Connected, and to a copy of Smooth that is still there: whoever moves or deletes it can connect again.
 pub fn claude_ready() -> bool {
-    read_settings().is_ok_and(|m| line_of(&m).is_some_and(|l| l.contains(FLAG) && copy(l).is_none_or(|p| p.is_file())))
+    read_settings().is_ok_and(|m| line_of(&m).is_some_and(|l| l.contains(FLAG) && copy(l).is_none_or(|p| p.symlink_metadata().is_ok())))
 }
 /// Which copy of Smooth a status line runs. `None` if that is not plain to see: whoever has put a command of their own around it knows better.
 fn copy(line: &str) -> Option<&Path> {
     let before = line.split_once(FLAG)?.0.trim();
     let p = before.strip_prefix('"').and_then(|p| p.strip_suffix('"')).unwrap_or(before);
     (Path::new(p).is_absolute() && !p.contains('"') && p.matches(':').count() == 1).then_some(Path::new(p))
+}
+/// What others start this program with. The folder of a package is closed to them and changes with each version, so they get the alias.
+fn told() -> PathBuf {
+    if util::packaged() {
+        folder("LOCALAPPDATA", r"Microsoft\WindowsApps").join(EXE)
+    } else {
+        exe()
+    }
 }
 /// Called only when the user asks for it.
 pub fn claude_setup() -> Result<(), String> {
@@ -256,7 +302,7 @@ pub fn claude_setup() -> Result<(), String> {
         std::fs::copy(&p, &copy).map_err(|e| e.to_string())?;
     }
     // Runs in whatever shell Claude Code uses: forward slashes work in all of them.
-    let path = util::short_path(&exe()).replace('\\', "/");
+    let path = util::short_path(&told()).replace('\\', "/");
     let path = if path.contains(' ') { format!("\"{path}\"") } else { path };
     let mut line = m.get("statusLine").and_then(|l| l.as_object()).cloned().unwrap_or_default();
     line.insert("type".into(), "command".into());

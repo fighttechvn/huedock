@@ -4,6 +4,7 @@ pub mod applist;
 pub mod banner;
 pub mod blink;
 pub mod bluetooth;
+pub mod brand;
 pub mod bubble;
 pub mod calc;
 pub mod calendars;
@@ -44,7 +45,7 @@ pub mod tray_menu;
 pub mod usage;
 pub mod wheel;
 
-pub use smooth_shapes::{color, geom, rect, Rect};
+pub use smooth_shapes::{color, geom, rect, skin, Rect};
 
 /// The one place the product name lives.
-pub const APP: &str = "Smooth";
+pub const APP: &str = brand::NAME;

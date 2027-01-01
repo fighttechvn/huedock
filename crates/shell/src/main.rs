@@ -29,7 +29,7 @@ use std::time::{Duration, Instant};
 use windows::Win32::System::Console::{AttachConsole, ATTACH_PARENT_PROCESS};
 use windows::Win32::UI::HiDpi::*;
 
-const HELP: &str = "smooth [option]
+const HELP: &str = "[option]
   (nothing)     start, or open the settings of the running copy
   --try         start beside the Windows taskbar: nothing is hidden, no keys are taken
   --quit        end the running copy
@@ -79,7 +79,7 @@ fn main() {
         "--uninstall" => end(install::uninstall()),
         "--claude-statusline" => install::claude_line(),
         "--version" => println!("{} {}", smooth_core::APP, env!("CARGO_PKG_VERSION")),
-        "--help" | "-h" | "/?" => println!("{HELP}"),
+        "--help" | "-h" | "/?" => println!("{} {HELP}", smooth_core::brand::ID),
         other => {
             eprintln!("unknown option: {other}\n{HELP}");
             std::process::exit(2);
@@ -97,8 +97,8 @@ fn run(trial: bool) {
         std::thread::sleep(Duration::from_millis(50));
     }
     let var = |k: &str| std::env::var(k).ok();
-    let screens = var("SMOOTH_SCREEN").map_or(0, |s| s.split(',').filter_map(|n| n.trim().parse::<u32>().ok()).filter(|n| *n < 32).fold(0, |bits, n| bits | 1 << n));
-    let how = app::Run { trial, hands_off: var("SMOOTH_TEST").is_some(), screens };
+    let screens = var("SHELL_SCREEN").map_or(0, |s| s.split(',').filter_map(|n| n.trim().parse::<u32>().ok()).filter(|n| *n < 32).fold(0, |bits, n| bits | 1 << n));
+    let how = app::Run { trial, hands_off: var("SHELL_TEST").is_some(), screens };
     if !trial {
         // A copy that did not end properly may have left the taskbar hidden.
         taskbar::give_back(PATIENCE);

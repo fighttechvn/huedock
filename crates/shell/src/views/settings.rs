@@ -4,11 +4,14 @@ use super::welcome::mark;
 use crate::ask::{Outcome, Who};
 use crate::state::*;
 use crate::ui::*;
+use smooth_core::brand;
+use smooth_core::color::Palette;
 use smooth_core::config::*;
 use smooth_core::date::minutes;
 use smooth_core::i18n::{capital, english, percent, plural, tr, weekday_alone};
 use smooth_core::release::Version;
 use smooth_core::search::mentions;
+use smooth_core::skin;
 use smooth_core::stash::Stash;
 use smooth_core::tasks::Aside;
 use smooth_core::usage::seats;
@@ -354,6 +357,7 @@ fn keys_of(p: Page) -> &'static [&'static str] {
             "look.shadows",
             "look.corners",
             "look.border",
+            "look.skin",
             "look.accent",
             "look.font",
             "look.animations",
@@ -566,6 +570,9 @@ fn stand_ins(l: &mut List) {
 fn look(l: &mut List) {
     let st = l.ui.st;
     let cfg = &st.cfg;
+    if st.contrast.is_none() {
+        skins(l);
+    }
     l.section(tr("Glass"));
     // What would change nothing is not there, and the reason is.
     let own = st.contrast.is_none();
@@ -1352,7 +1359,11 @@ fn privacy(l: &mut List) {
         picks!(cfg.feeds.remember, feeds.remember; "50" => 50, "150" => 150, "500" => 500),
     );
     l.section(tr("What goes online"));
-    l.note(tr("GitHub is asked for new versions, unless you switch that off. The rest only if you switch it on: weather (Open-Meteo), calendars at the addresses you add, public contributions from GitHub. Web searches open in your browser."));
+    l.note(if !crate::update::on() {
+        tr("Nothing goes online unless you switch it on: weather (Open-Meteo), calendars at the addresses you add, public contributions from GitHub. Web searches open in your browser.")
+    } else {
+        tr("GitHub is asked for new versions, unless you switch that off. The rest only if you switch it on: weather (Open-Meteo), calendars at the addresses you add, public contributions from GitHub. Web searches open in your browser.")
+    });
     l.note(tr("Lyrics come from lrclib.net, also only if you switch them on. It is told the title and the artist of each song, once."));
     l.button(tr("Your data"), "", tr("Open folder"), Act::Url(smooth_platform::util::data_dir().to_string_lossy().into_owned()));
     l.button(tr("Settings in a file"), tr("For another PC or to be safe. The addresses of your calendars are in it too"), tr("Save…"), Act::KeepSettings);
@@ -1367,6 +1378,7 @@ fn about(l: &mut List) {
     let title = format!("{} {}", tr("Version"), Version::own());
     let last = || u.looked.map_or(String::new(), |t| tr("looked at {}").replace("{}", &st.clock(minutes(t))));
     match (&u.stage, u.newer()) {
+        _ if !crate::update::on() => drop(l.row(&title, "", 0.0)),
         (Stage::Fetching(_) | Stage::Ready, _) => drop(l.row(&title, tr("Fetching the new version"), 0.0)),
         (_, Some(r)) => l.button(&title, &tr("Smooth {} is here").replace("{}", &r.version.to_string()), tr("See what is new"), Act::Open(What::Update)),
         (Stage::Looking, _) => drop(l.row(&title, tr("Looking for a new version…"), 0.0)),
@@ -1374,7 +1386,10 @@ fn about(l: &mut List) {
         (Stage::Rest, None) if u.looked.is_some() => l.button(&title, &format!("{} · {}", tr("This is the newest version"), last()), tr("Look again"), Act::LookForUpdate),
         (Stage::Rest, None) => l.button(&title, "", tr("Look for a new one"), Act::LookForUpdate),
     }
-    l.toggle(tr("Look for new versions"), tr("Asks GitHub a few times a day; nothing is installed by itself"), cfg.general.updates, |c| c.general.updates ^= true);
+    if crate::update::on() {
+        l.toggle(tr("Look for new versions"), tr("Asks GitHub a few times a day; nothing is installed by itself"), cfg.general.updates, |c| c.general.updates ^= true);
+    }
+    l.button(tr("Source code"), &tr("Made from {}, the work of its own authors").replace("{}", brand::MADE_FROM), tr("Open"), Act::Url(brand::SOURCE.into()));
     l.note(tr("Free software under the GPL 3.0 licence. An independent project, not connected with Microsoft."));
     l.button(tr("Quit"), tr("The Windows taskbar comes back at once"), tr("Quit"), Act::Quit);
 }
@@ -1382,9 +1397,52 @@ fn about(l: &mut List) {
 /// Limits from anywhere, in the format of `usage::own`.
 const EXAMPLE: &str = r#"{"name": "Budget", "windows": [{"label": "Tokens", "used": 40, "of": 200, "resets_at": "2027-02-01", "minutes": 43200}]}"#;
 
+/// All the skins at once, each in its own colours. The first stands for none: the colours of the wallpaper.
+fn skins(l: &mut List) {
+    const ACROSS: usize = 4;
+    const TALL: f32 = 46.0;
+    const GAP: f32 = 8.0;
+    l.section(tr("Skins"));
+    let names = skin::ALL.map(|s| s.name).join(" ");
+    if !l.wanted(tr("Skins"), &names) {
+        return;
+    }
+    let all: Vec<_> = std::iter::once(None).chain(skin::ALL.iter().map(Some)).collect();
+    let area = l.a.cut_top(all.len().div_ceil(ACROSS) as f32 * (TALL + GAP) + 4.0);
+    if l.dry {
+        return;
+    }
+    let st = l.ui.st;
+    let c = l.ui.c;
+    let w = (area.w - GAP * (ACROSS - 1) as f32) / ACROSS as f32;
+    for (i, s) in all.into_iter().enumerate() {
+        let at = i % ACROSS;
+        let at = if st.rtl { ACROSS - 1 - at } else { at } as f32;
+        let r = rect(area.x + at * (w + GAP), area.y + 2.0 + (i / ACROSS) as f32 * (TALL + GAP), w, TALL);
+        let p = match s {
+            Some(s) => Palette::skinned(c.dark, s, 0.95),
+            None => Palette::new(c.dark, st.accent, 0.95),
+        };
+        let (id, name) = s.map_or(("", tr("Automatic")), |s| (s.id, s.name));
+        let on = st.cfg.look.skin == id;
+        l.ui.plate(r, ROW_RADIUS, p.solid);
+        let ring = if on { (2.0, p.accent) } else { (1.0, p.line) };
+        l.ui.p.stroke(r.inset(ring.0 / 2.0, ring.0 / 2.0), ROW_RADIUS - ring.0 / 2.0, ring.0, ring.1);
+        let dot = if st.rtl { r.right() - 20.0 } else { r.x + 20.0 };
+        l.ui.p.circle(dot, r.cy(), 9.0, p.accent);
+        if on {
+            l.ui.p.icon(g::CHECK, rect(dot - 9.0, r.cy() - 9.0, 18.0, 18.0), 10.0, p.on_accent);
+        }
+        let words = rect(if st.rtl { r.x + 8.0 } else { r.x + 36.0 }, r.y, r.w - 44.0, r.h);
+        l.ui.text(name, words, 12.5, 600, p.text);
+        l.ui.spot(r, name, ROW_RADIUS, Act::Set(Rc::new(move |c| c.look.skin = id.into()))).role = Role::Radio(on);
+    }
+}
+
 fn accent(l: &mut List) {
     let st = l.ui.st;
     let cur = st.cfg.look.accent.clone();
+    let plain = st.cfg.look.skin.is_empty();
     let Some(q) = l.row(tr("Accent"), tr("Automatic follows the wallpaper"), 321.0) else { return };
     let c = l.ui.c;
     let choices = ["", "windows", "#7aa2f7", "#a78bfa", "#f472b6", "#fb7185", "#fb923c", "#facc15", "#4ade80", "#2dd4bf", "#ffffff"];
@@ -1407,7 +1465,7 @@ fn accent(l: &mut List) {
         if !letter.is_empty() {
             l.ui.center(letter, r, 11.0, 600, smooth_core::color::rgb(0x101014));
         }
-        if *hex == cur {
+        if *hex == cur && plain {
             l.ui.p.ring(r.cx(), r.cy(), 12.6, 1.8, 1.0, c.text, c.text);
         }
         let v = hex.to_string();
@@ -1416,7 +1474,17 @@ fn accent(l: &mut List) {
             "windows" => tr("As in Windows"),
             _ => hex,
         };
-        l.ui.spot(r, name, 13.0, Act::Set(Rc::new(move |c| c.look.accent = v.clone()))).role = Role::Radio(*hex == cur);
+        l.ui.spot(
+            r,
+            name,
+            13.0,
+            Act::Set(Rc::new(move |c| {
+                // The skin has an accent of its own.
+                c.look.skin.clear();
+                c.look.accent = v.clone();
+            })),
+        )
+        .role = Role::Radio(*hex == cur && plain);
     }
 }
 

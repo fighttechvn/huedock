@@ -22,6 +22,13 @@ pub enum Answer {
     Silence,
 }
 
+/// Whether this copy looks after itself. One from the Store is kept up to date by the Store, and a brand without
+/// a place for its releases has nowhere to look.
+#[allow(clippy::const_is_empty)]
+pub fn on() -> bool {
+    !REPO.is_empty() && !smooth_platform::util::packaged()
+}
+
 /// What is remembered between two runs.
 pub fn memory_file() -> PathBuf {
     crate::app::file("update.json")

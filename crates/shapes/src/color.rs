@@ -1,4 +1,5 @@
 //! Colours: the accent taken from the wallpaper and the palettes built from it.
+use crate::skin::Skin;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -229,6 +230,35 @@ impl Palette {
             }
         }
     }
+    /// The colours of a skin: its surfaces as glass, with its accent on them.
+    pub fn skinned(dark: bool, skin: &Skin, strength: f32) -> Self {
+        let solid = skin.surface(dark);
+        let accent = skin.accent(dark);
+        let mut p = Self::new(dark, if dark { readable(accent) } else { accent }, strength);
+        // White glass needs more body than black here too.
+        let strength = if dark { p.tint.0.a } else { p.tint.0.a.max(0.8) };
+        let deep = if dark { solid.mix(Color::BLACK, 0.25) } else { solid.mix(p.accent, 0.06) };
+        p.solid = solid;
+        p.tint = (solid.alpha(strength), deep.alpha((strength + 0.08).min(0.97)));
+        // Colour where there was only grey.
+        p.rim = (p.accent.alpha(0.34), p.accent.alpha(0.12));
+        p.track = p.text.mix(p.accent, 0.5).alpha(if dark { 0.16 } else { 0.12 });
+        p.glow = p.accent.alpha(0.10);
+        while !dark && p.accent.contrast(solid) < 4.0 {
+            p.accent = p.accent.mix(Color::BLACK, 0.06);
+        }
+        // Small grey text has to be read on every surface, whatever its colour.
+        let over = |c: Color, below: Color| below.mix(c.alpha(1.0), c.a);
+        let below = [solid, over(p.card, solid), over(p.well, solid)];
+        let worst = |c: Color| below.iter().map(|b| over(c, *b).contrast(*b)).fold(f32::MAX, f32::min);
+        while worst(p.faint) < 4.6 && p.faint.a < 0.9 {
+            p.faint.a += 0.01;
+        }
+        while below.iter().any(|b| over(p.dim, *b).contrast(*b) < over(p.faint, *b).contrast(*b) * 1.42) && p.dim.a < 1.0 {
+            p.dim.a += 0.01;
+        }
+        p
+    }
     /// Only the colours of the theme, and nothing that lets the desktop shine through.
     pub fn contrast(c: Contrast) -> Self {
         // People can put together themes of their own, also ones where the highlight is lost on the background.
@@ -304,6 +334,24 @@ mod tests {
                     let (dim, faint) = (on(p.dim, below).contrast(below), on(p.faint, below).contrast(below));
                     assert!(faint >= 4.5, "hue {h} dark {dark}: {faint}");
                     assert!(dim >= faint * 1.4, "the two greys can be told apart: {dim} {faint}");
+                }
+            }
+        }
+    }
+    #[test]
+    fn every_skin_is_readable() {
+        for s in &crate::skin::ALL {
+            for dark in [true, false] {
+                let p = Palette::skinned(dark, s, 0.7);
+                let on = |c: Color, below: Color| below.mix(c.alpha(1.0), c.a);
+                let who = format!("{} dark {dark}", s.id);
+                assert!(p.text.contrast(p.solid) > 7.0, "{who}");
+                assert!(p.on_accent.contrast(p.accent) >= 4.5, "{who}: on the accent {}", p.on_accent.contrast(p.accent));
+                assert!(p.accent.contrast(p.solid) >= 3.9, "{who}: the accent {}", p.accent.contrast(p.solid));
+                for below in [p.solid, on(p.card, p.solid), on(p.well, p.solid)] {
+                    let (dim, faint) = (on(p.dim, below).contrast(below), on(p.faint, below).contrast(below));
+                    assert!(faint >= 4.5, "{who}: {faint}");
+                    assert!(dim >= faint * 1.4, "{who}: the two greys can be told apart: {dim} {faint}");
                 }
             }
         }

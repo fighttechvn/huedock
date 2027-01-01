@@ -456,6 +456,8 @@ pub struct Look {
     /// How round the corners of islands and panels are, in per cent. At 0 they are square.
     pub corners: f32,
     pub border: Border,
+    /// One of `skin::ALL`. Empty: the colours come from the wallpaper and the accent below.
+    pub skin: String,
     /// `#rrggbb`; empty follows the wallpaper.
     pub accent: String,
     pub font: String,
@@ -1115,6 +1117,7 @@ impl Default for Look {
             shadows: 100.0,
             corners: 100.0,
             border: Border::Normal,
+            skin: crate::brand::SKIN.into(),
             accent: String::new(),
             font: String::new(),
             animations: Animations::Windows,
@@ -1423,6 +1426,9 @@ impl Config {
         for part in [&mut self.look.shadows, &mut self.look.corners] {
             *part = if part.is_finite() { part.clamp(0.0, 100.0).round() } else { 100.0 };
         }
+        if crate::skin::find(&self.look.skin).is_none() {
+            self.look.skin.clear();
+        }
         if !matches!(self.look.accent.as_str(), "" | "windows") && Color::parse(&self.look.accent).is_none() {
             self.look.accent.clear();
         }
@@ -1616,7 +1622,7 @@ mod tests {
     }
     #[test]
     fn a_file_of_another_program_holds_no_settings() {
-        for t in ["", "[package]\nname = \"smooth\"", "bar = 3", "[bar"] {
+        for t in ["", "[package]\nname = \"shell\"", "bar = 3", "[bar"] {
             assert_eq!(Config::given(t), None, "{t:?}");
         }
         assert_eq!(Config::given("[bar]\nhide = \"always\"").unwrap().bar.hide, Hide::Always);
@@ -1902,5 +1908,10 @@ mod tests {
             assert_eq!(["0", "35.4", "-3", "1000.0", "nan", "\"dark\""].map(of), [0.0, 35.0, 0.0, 100.0, 100.0, 100.0]);
         }
         assert_eq!(Config::parse("[look]\naccent = \"windows\"\n").look.accent, "windows");
+        for (skin, kept) in [("lilac", "lilac"), ("", ""), ("gone", "")] {
+            assert_eq!(Config::parse(&format!("[look]\nskin = \"{skin}\"\n")).look.skin, kept);
+        }
+        assert_eq!(Config::default().look.skin, crate::brand::SKIN);
+        assert!(crate::brand::SKIN.is_empty() || crate::skin::find(crate::brand::SKIN).is_some(), "the brand asks for a skin there is not");
     }
 }

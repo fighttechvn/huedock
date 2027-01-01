@@ -54,10 +54,29 @@ pub fn take(p: PWSTR) -> String {
     }
 }
 
-/// `%LOCALAPPDATA%\Smooth`, or `SMOOTH_HOME` for tests and portable use.
+/// Whether Windows runs this from a package, such as the one of the Store. Then that is who installs, updates, removes and
+/// starts it, and what it writes to the registry or to `AppData` stays its own.
+pub fn packaged() -> bool {
+    use windows::Win32::Foundation::APPMODEL_ERROR_NO_PACKAGE;
+    use windows::Win32::Storage::Packaging::Appx::GetCurrentPackageFullName;
+    static ONCE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    // With no room for the name it says how much it needs, or that there is none.
+    *ONCE.get_or_init(|| unsafe { GetCurrentPackageFullName(&mut 0, None) } != APPMODEL_ERROR_NO_PACKAGE)
+}
+/// The folder Windows gives to a package. What lies elsewhere in `AppData` other programs would not find, such as Explorer.
+fn package_dir() -> Option<PathBuf> {
+    static ONCE: std::sync::OnceLock<Option<PathBuf>> = std::sync::OnceLock::new();
+    let ask = || Some(PathBuf::from(windows::Storage::ApplicationData::Current().ok()?.LocalFolder().ok()?.Path().ok()?.to_string()));
+    ONCE.get_or_init(|| packaged().then(ask).flatten()).clone()
+}
+
+/// `%LOCALAPPDATA%\` and the name of this program, or `SHELL_HOME` for tests and portable use.
 pub fn data_dir() -> PathBuf {
-    if let Some(p) = std::env::var_os("SMOOTH_HOME") {
+    if let Some(p) = std::env::var_os("SHELL_HOME") {
         return p.into();
+    }
+    if let Some(p) = package_dir() {
+        return p;
     }
     let base = std::env::var_os("LOCALAPPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir);
     base.join(smooth_core::APP)

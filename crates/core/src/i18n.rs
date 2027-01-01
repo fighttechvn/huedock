@@ -9,9 +9,9 @@
 //! commas between them. They are understood next to the English ones.
 //!
 //! `build.rs` packs the files. A language that is not in use costs a few kilobytes of the program and no memory.
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
-use std::sync::OnceLock;
+use std::sync::{Mutex, OnceLock};
 
 /// What the user's setting says to follow the system.
 pub const AUTO: &str = "auto";
@@ -464,12 +464,23 @@ pub fn together(s: String) -> String {
     }
 }
 
+/// The texts in the code say `Smooth`, as do the keys of all languages. `build.rs` takes care of what they are translated to.
+const WRITTEN: &str = "Smooth";
+fn branded(en: &'static str) -> &'static str {
+    static MADE: Mutex<BTreeMap<&str, &str>> = Mutex::new(BTreeMap::new());
+    if !en.contains(WRITTEN) {
+        return en;
+    }
+    // There are some twenty of them, each made once.
+    let mut made = MADE.lock().unwrap_or_else(|e| e.into_inner());
+    made.entry(en).or_insert_with(|| en.replace(WRITTEN, crate::APP).leak())
+}
 pub fn tr(en: &'static str) -> &'static str {
-    current().texts().one.get(en).copied().unwrap_or(en)
+    current().texts().one.get(en).copied().unwrap_or_else(|| branded(en))
 }
 /// The English text behind one that `tr` gave out, or nothing if it is English already.
 pub fn english(shown: &str) -> Option<&'static str> {
-    current().texts().one.iter().find(|(_, t)| **t == shown).map(|(en, _)| *en)
+    current().texts().one.iter().find(|(_, t)| **t == shown).map(|(en, _)| branded(en))
 }
 /// Whether every language other than English has this text.
 pub fn known(en: &str) -> bool {
@@ -779,11 +790,11 @@ mod tests {
                 assert!(lines.insert(key), "{}: duplicate key: {key}", l.code);
                 assert!(!value.trim().is_empty(), "{}: empty translation: {key}", l.code);
                 if key.contains('|') {
-                    assert_eq!(c.forms[key].join("|"), value.split('|').map(str::trim).collect::<Vec<_>>().join("|"), "{}: packed wrongly: {key}", l.code);
+                    assert_eq!(c.forms[key].join("|"), value.replace(WRITTEN, crate::APP).split('|').map(str::trim).collect::<Vec<_>>().join("|"), "{}: packed wrongly: {key}", l.code);
                     assert_eq!(c.forms[key].len(), l.head().rule.forms(), "{}: forms of {key}", l.code);
                     assert!(c.forms[key].iter().all(|f| !f.is_empty()), "{}: empty form of {key}", l.code);
                 } else {
-                    assert_eq!(c.one[key], value.trim(), "{}: packed wrongly: {key}", l.code);
+                    assert_eq!(c.one[key], value.trim().replace(WRITTEN, crate::APP), "{}: packed wrongly: {key}", l.code);
                     assert_eq!(key.matches("{}").count(), value.matches("{}").count(), "{}: placeholders: {key}", l.code);
                 }
             }

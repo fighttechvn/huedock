@@ -997,7 +997,10 @@ impl State {
             return;
         }
         let look = &self.cfg.look;
-        self.pal = Palette::new(dark, accent, look.tint);
+        self.pal = match smooth_core::skin::find(&look.skin) {
+            Some(s) => Palette::skinned(dark, s, look.tint),
+            None => Palette::new(dark, accent, look.tint),
+        };
         let line = match look.border {
             Border::Normal => return,
             Border::Clear if dark => Color::WHITE.alpha(0.45),

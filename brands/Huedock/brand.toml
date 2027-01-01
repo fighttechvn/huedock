@@ -1,0 +1,13 @@
+# Everything that makes this build Huedock. Read by brands/brand.rs while building and by packaging/*.ps1.
+name = "Huedock"
+# The program file, without .exe. Also the alias in the Store package.
+exe = "huedock"
+# Windows made by the program, its data folder's marks, its registry values. Letters only, and different for each brand.
+prefix = "Huedock"
+company = "Huedock"
+# owner/name of the GitHub repository whose releases it updates itself from. Empty: it never looks.
+updates = ""
+# Where the complete source of this build can be fetched: the GPL asks for it.
+source = "https://github.com/fighttechvn/huedock"
+# The colours a new user starts with: the id of a skin, or nothing to follow the wallpaper.
+skin = ""
