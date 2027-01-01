@@ -340,9 +340,10 @@ mod tests {
     }
     #[test]
     fn every_skin_is_readable() {
-        for s in &crate::skin::ALL {
+        let own = (0..12).flat_map(|a| (0..6).map(move |g| Skin::own(a as f32 * 30.0, g as f32 * 60.0)));
+        for s in crate::skin::ALL.into_iter().chain(own) {
             for dark in [true, false] {
-                let p = Palette::skinned(dark, s, 0.7);
+                let p = Palette::skinned(dark, &s, 0.7);
                 let on = |c: Color, below: Color| below.mix(c.alpha(1.0), c.a);
                 let who = format!("{} dark {dark}", s.id);
                 assert!(p.text.contrast(p.solid) > 7.0, "{who}");

@@ -747,6 +747,8 @@ impl App {
                 self.dirty |= topic::VIEW | topic::LIMITS;
             }
             Act::LookForUpdate => self.look_for_update(),
+            Act::Buy(plan) => self.buy(plan),
+            Act::Plans => self.load_plans(),
             Act::Update => {
                 if let (Some(r), false) = (self.st.update.newer().cloned(), self.st.update.busy()) {
                     self.st.update.stage = Stage::Fetching(0.0);
@@ -1082,6 +1084,7 @@ impl App {
                 }
             }
             Field::Name | Field::Words | Field::Engine | Field::Github => self.set_field(None),
+            Field::Licence => self.submit_licence(&text),
         }
     }
     /// Fields that hold a setting take effect when they are left.

@@ -429,6 +429,8 @@ pub struct General {
     pub welcomed: bool,
     /// Ask GitHub for new versions.
     pub updates: bool,
+    /// Tell once a day that this copy is used, and on what kind of PC.
+    pub share_usage: bool,
 }
 
 /// Alt+Tab, unless it is left to Windows.
@@ -456,8 +458,13 @@ pub struct Look {
     /// How round the corners of islands and panels are, in per cent. At 0 they are square.
     pub corners: f32,
     pub border: Border,
-    /// One of `skin::ALL`. Empty: the colours come from the wallpaper and the accent below.
+    /// One of `skin::ALL`, or `own`. Empty: the colours come from the wallpaper and the accent below.
     pub skin: String,
+    /// The hues of the one called `own`, in degrees: its accent, and its glass.
+    pub own_accent: f32,
+    pub own_glass: f32,
+    /// Another skin every day.
+    pub turns: bool,
     /// `#rrggbb`; empty follows the wallpaper.
     pub accent: String,
     pub font: String,
@@ -1105,6 +1112,7 @@ impl Default for General {
             second_calendar: Calendar::Off,
             welcomed: false,
             updates: true,
+            share_usage: true,
         }
     }
 }
@@ -1118,6 +1126,9 @@ impl Default for Look {
             corners: 100.0,
             border: Border::Normal,
             skin: crate::brand::SKIN.into(),
+            own_accent: 265.0,
+            own_glass: 230.0,
+            turns: false,
             accent: String::new(),
             font: String::new(),
             animations: Animations::Windows,
@@ -1426,7 +1437,10 @@ impl Config {
         for part in [&mut self.look.shadows, &mut self.look.corners] {
             *part = if part.is_finite() { part.clamp(0.0, 100.0).round() } else { 100.0 };
         }
-        if crate::skin::find(&self.look.skin).is_none() {
+        for (hue, usual) in [(&mut self.look.own_accent, 265.0), (&mut self.look.own_glass, 230.0)] {
+            *hue = if hue.is_finite() { hue.clamp(0.0, 360.0).round() } else { usual };
+        }
+        if self.look.skin != crate::skin::OWN && crate::skin::find(&self.look.skin).is_none() {
             self.look.skin.clear();
         }
         if !matches!(self.look.accent.as_str(), "" | "windows") && Color::parse(&self.look.accent).is_none() {
@@ -1912,9 +1926,10 @@ mod tests {
             assert_eq!(["0", "35.4", "-3", "1000.0", "nan", "\"dark\""].map(of), [0.0, 35.0, 0.0, 100.0, 100.0, 100.0]);
         }
         assert_eq!(Config::parse("[look]\naccent = \"windows\"\n").look.accent, "windows");
-        for (skin, kept) in [("lilac", "lilac"), ("", ""), ("gone", "")] {
+        for (skin, kept) in [("lilac", "lilac"), ("own", "own"), ("", ""), ("gone", "")] {
             assert_eq!(Config::parse(&format!("[look]\nskin = \"{skin}\"\n")).look.skin, kept);
         }
+        assert_eq!(["-4", "12.4", "720", "nan"].map(|v| Config::parse(&format!("[look]\nown_accent = {v}")).look.own_accent), [0.0, 12.0, 360.0, 265.0]);
         assert_eq!(Config::default().look.skin, crate::brand::SKIN);
         assert!(crate::brand::SKIN.is_empty() || crate::skin::find(crate::brand::SKIN).is_some(), "the brand asks for a skin there is not");
     }

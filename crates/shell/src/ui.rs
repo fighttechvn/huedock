@@ -20,6 +20,7 @@ pub mod g {
     pub const MUTE: char = '\u{E74F}';
     pub const POWER: char = '\u{E7E8}';
     pub const LOCK: char = '\u{E72E}';
+    pub const STAR: char = '\u{E734}';
     pub const MOON: char = '\u{E708}';
     pub const HIBERNATE: char = '\u{E917}';
     pub const RESTART: char = '\u{E777}';

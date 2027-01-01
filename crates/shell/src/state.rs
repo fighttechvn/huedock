@@ -13,6 +13,7 @@ use smooth_core::i18n::{self, tr};
 use smooth_core::ics::Event;
 use smooth_core::jumps::Group;
 use smooth_core::lyrics::{self, Line};
+use smooth_core::pro::Pro;
 use smooth_core::release::{Release, Version};
 use smooth_core::start::{Folder, StartPins, Tile};
 use smooth_core::stash::{Sort, Stash};
@@ -144,12 +145,28 @@ pub enum Page {
     Keys,
     Ai,
     Feeds,
+    Pro,
     Privacy,
     About,
 }
 impl Page {
-    pub const ALL: [Page; 14] =
-        [Page::General, Page::Look, Page::Bar, Page::Islands, Page::Apps, Page::Home, Page::Quick, Page::Search, Page::Alerts, Page::Keys, Page::Ai, Page::Feeds, Page::Privacy, Page::About];
+    pub const ALL: [Page; 15] = [
+        Page::General,
+        Page::Look,
+        Page::Bar,
+        Page::Islands,
+        Page::Apps,
+        Page::Home,
+        Page::Quick,
+        Page::Search,
+        Page::Alerts,
+        Page::Keys,
+        Page::Ai,
+        Page::Feeds,
+        Page::Pro,
+        Page::Privacy,
+        Page::About,
+    ];
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -185,6 +202,8 @@ pub enum Field {
     Clips,
     /// The search in the settings.
     Find,
+    /// The key that came with the receipt.
+    Licence,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -201,6 +220,9 @@ pub enum Slide {
     Recent,
     Distance,
     Size,
+    /// The two hues of a skin of one's own.
+    OwnAccent,
+    OwnGlass,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -238,6 +260,10 @@ impl Act {
 #[derive(Clone)]
 pub enum Act {
     None,
+    /// Pay for Pro: for a month, a year or for ever, as the server calls it.
+    Buy(String),
+    /// Ask for the prices again.
+    Plans,
     Open(What),
     Toggle(What),
     Close,
@@ -734,6 +760,7 @@ pub struct State {
     pub found: crate::jobs::Found,
     pub github: Vec<(Date, u8, u32)>,
     pub update: Update,
+    pub pro: Pro,
     /// A small picture of the desktop of each screen.
     pub desktops: std::collections::HashMap<isize, Rc<Bitmap>>,
     /// The virtual desktops, known while the bar has something to do with them.
@@ -935,6 +962,7 @@ impl State {
             found: Default::default(),
             github: vec![],
             update: Update::default(),
+            pro: Pro::default(),
             desktops: Default::default(),
             desks: Default::default(),
             wallpapers: vec![],
@@ -997,8 +1025,8 @@ impl State {
             return;
         }
         let look = &self.cfg.look;
-        self.pal = match smooth_core::skin::find(&look.skin) {
-            Some(s) => Palette::skinned(dark, s, look.tint),
+        self.pal = match smooth_core::pro::skin(look, self.pro.open, self.today()) {
+            Some(s) => Palette::skinned(dark, &s, look.tint),
             None => Palette::new(dark, accent, look.tint),
         };
         let line = match look.border {

@@ -323,6 +323,14 @@ fn pick(st: &mut State, name: &str) -> Option<Vec<What>> {
             st.field = Some(Field::Find);
             What::Settings(Page::General)
         }
+        "settings-pro" => {
+            st.pro.open = false;
+            What::Settings(Page::Pro)
+        }
+        "pro" => {
+            st.pro.kept.take("DEMO-0000-0000-0000", "lifetime", "", 0);
+            What::Settings(Page::Pro)
+        }
         "about" => {
             st.update = new_version(true);
             What::Settings(Page::About)
@@ -981,6 +989,9 @@ fn demo(dark: bool, wall: Option<&str>, accent: Option<Color>) -> State {
         }
         st.desktops.insert(1, Bitmap::new(p.w, p.h, p.bgra));
     }
+    st.pro.open = true;
+    let plan = |id: &str, price: &str| smooth_core::pro::Plan { id: id.into(), label: String::new(), price: price.into(), days: None };
+    st.pro.plans = vec![plan("monthly", "$2.99"), plan("yearly", "$14.99"), plan("lifetime", "$24.99")];
     st.colour(dark, st.accent);
     let app = |id: &str, name: &str, t: &str| os::apps::App { id: id.into(), name: name.into(), target: t.into(), ..Default::default() };
     st.apps = vec![

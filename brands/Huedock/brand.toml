@@ -13,6 +13,11 @@ source = "https://github.com/fighttechvn/huedock"
 skin = ""
 # How the panel of the pill is laid out: "board" (two columns, the whole month) or "journal" (one column, the day first).
 home = "board"
+# Pro: the product that is sold by card, the source its orders and statistics are counted under, and the server that
+# knows the licences. With no product there is no Pro, and everything is open.
+product = "huedock"
+tracking = "huedock"
+api = "https://fighttech.vn/api/v1/"
 # From Partner Center > Product identity, once the name is reserved. Until then the package is only good for looking at.
 store_identity = ""
 store_publisher = ""

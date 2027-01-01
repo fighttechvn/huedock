@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 
 const USUAL: &str = "Huedock";
-const KEYS: [&str; 8] = ["name", "exe", "prefix", "company", "updates", "source", "skin", "home"];
+const KEYS: [&str; 11] = ["name", "exe", "prefix", "company", "updates", "source", "skin", "home", "product", "tracking", "api"];
 /// The layouts that crates/shell/src/views/home.rs knows.
 const HOMES: [&str; 2] = ["board", "journal"];
 
@@ -34,5 +34,8 @@ pub fn read() -> Brand {
     let plain = |k: &str| !values[k].is_empty() && values[k].bytes().all(|b| b.is_ascii_alphanumeric());
     assert!(plain("exe") && plain("prefix"), "brands/{which}/brand.toml: exe and prefix are letters and digits");
     assert!(HOMES.contains(&values["home"].as_str()), "brands/{which}/brand.toml: home is one of {HOMES:?}");
+    assert!(values["api"].is_empty() || values["api"].starts_with("https://") && values["api"].ends_with('/'), "brands/{which}/brand.toml: api is https and ends with a slash");
+    let quiet = |k: &str| values[k].len() <= 40 && values[k].bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b"_-".contains(&b));
+    assert!(quiet("product") && quiet("tracking"), "brands/{which}/brand.toml: product and tracking are small letters, digits, - and _");
     Brand { folder, values }
 }

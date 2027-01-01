@@ -20,7 +20,18 @@ impl Skin {
     pub fn surface(&self, dark: bool) -> Color {
         rgb(if dark { self.dark } else { self.light })
     }
+    /// One somebody has mixed: the hue of the accent and that of the glass, in degrees.
+    pub fn own(accent: f32, glass: f32) -> Skin {
+        let of = |h: f32, s: f32, l: f32| {
+            let c = Color::from_hsl(h, s, l);
+            [c.r, c.g, c.b].iter().fold(0, |n, part| n << 8 | (part * 255.0).round() as u32)
+        };
+        Skin { id: OWN, name: "", accent: of(accent, 0.66, 0.38), bright: of(accent, 0.74, 0.66), light: of(glass, 0.46, 0.92), dark: of(glass, 0.46, 0.09) }
+    }
 }
+
+/// What the settings call the one that somebody mixes.
+pub const OWN: &str = "own";
 
 /// None for an id nobody knows, and for the empty one, which stands for the colours of the wallpaper.
 pub fn find(id: &str) -> Option<&'static Skin> {

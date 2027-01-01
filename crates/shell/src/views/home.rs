@@ -139,7 +139,7 @@ impl Journal {
     fn height(&self, st: &State, weeks: usize) -> f32 {
         let mut y = PAD + self.head + PAD;
         if st.cfg.home.calendar {
-            y += GAP + leaf(weeks) + self.events as f32 * EVENT;
+            y += if self.head > 0.0 { GAP } else { 0.0 } + leaf(weeks) + self.events as f32 * EVENT;
         }
         if self.media {
             y += GAP + MEDIA;
@@ -175,6 +175,10 @@ fn journal(st: &State, ctx: Ctx) -> Journal {
     }
     if low(&p) {
         p.media = false;
+    }
+    // The bar has a clock as well.
+    if whole && low(&p) {
+        p.head = 0.0;
     }
     let weeks = weeks(st);
     let more = ((room - p.height(st, weeks)) / EVENT).max(0.0) as usize;
@@ -316,9 +320,13 @@ fn draw_journal(ui: &mut Ui) {
     let st = ui.st;
     let parts = journal(st, ui.ctx);
     let mut a = ui.p.area().inset(PAD, PAD);
-    masthead(ui, a.cut_top(parts.head));
+    if parts.head > 0.0 {
+        masthead(ui, a.cut_top(parts.head));
+    }
     if st.cfg.home.calendar {
-        a.cut_top(GAP);
+        if parts.head > 0.0 {
+            a.cut_top(GAP);
+        }
         calendar(ui, a.cut_top(leaf(weeks(st)) + parts.events as f32 * EVENT), None);
     }
     if parts.media {
@@ -1046,7 +1054,7 @@ mod tests {
         assert_eq!(list(&st, 1080.0), five, "the tabs stay where they are, whichever is chosen");
         st.notes = notes(40);
         assert_eq!(list(&st, 1080.0), LIST_MOST);
-        assert_eq!(list(&st, 680.0), LIST, "a low screen keeps it as it was");
+        assert_eq!(list(&st, 700.0), LIST, "a low screen keeps it as it was");
     }
     #[test]
     fn the_columns_of_the_board_end_together() {
@@ -1062,7 +1070,7 @@ mod tests {
                 assert!(tall <= crate::layout::room(&st, ctx) && parts.list.unwrap() >= 90.0, "{tall} and {:?} on {h}", parts.list);
                 let out = easel.draw(&st, ctx, (w, tall), draw_board);
                 assert!(out.spots.iter().all(|s| s.r.bottom() <= tall - PAD + 1.0 && s.r.right() <= w - PAD + 1.0), "on {h}");
-                assert_eq!(out.spots.iter().filter(|s| matches!(s.act, Act::Day(_))).count(), 42);
+                assert_eq!(out.spots.iter().filter(|s| matches!(s.role, Role::Radio(_)) && matches!(s.act, Act::Day(_))).count(), 42);
             }
         }
         st.cfg.home.calendar = false;

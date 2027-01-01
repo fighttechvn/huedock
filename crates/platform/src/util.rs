@@ -229,7 +229,7 @@ pub fn thousand_points() -> bool {
 }
 
 /// What the region settings of Windows say about something, with the changes the user made to them.
-fn region(what: u32) -> String {
+pub(crate) fn region(what: u32) -> String {
     let mut b = [0u16; 80];
     unsafe { GetLocaleInfoEx(PCWSTR::null(), what, Some(&mut b)) };
     text(&b)
@@ -610,6 +610,13 @@ pub fn sha256(b: &[u8]) -> String {
     let mut sum = [0u8; 32];
     let ok = unsafe { BCryptHash(BCRYPT_SHA256_ALG_HANDLE, None, b, &mut sum) }.is_ok();
     sum.iter().filter(|_| ok).map(|b| format!("{b:02x}")).collect()
+}
+/// 32 hexadecimal digits that nobody can guess. Empty if Windows has none to give.
+pub fn random_id() -> String {
+    use windows::Win32::Security::Cryptography::*;
+    let mut b = [0u8; 16];
+    let ok = unsafe { BCryptGenRandom(None, &mut b, BCRYPT_USE_SYSTEM_PREFERRED_RNG) }.is_ok();
+    b.iter().filter(|_| ok).map(|b| format!("{b:02x}")).collect()
 }
 pub fn file_stem(path: &str) -> String {
     std::path::Path::new(path).file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default()

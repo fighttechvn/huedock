@@ -14,6 +14,7 @@ mod counters;
 pub mod desks;
 pub mod downloads;
 pub mod drives;
+pub mod facts;
 pub mod files;
 mod gpu;
 mod headset;

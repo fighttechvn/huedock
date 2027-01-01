@@ -114,6 +114,7 @@ pub enum Msg {
     /// One of the programs has answered, or a file with limits was written.
     MoreLimits,
     Release(crate::update::Answer),
+    Pro(smooth_core::pro::Heard),
     /// How much of the new version is here, 0–1.
     Fetched(f32),
     /// It is in place, or what went wrong.

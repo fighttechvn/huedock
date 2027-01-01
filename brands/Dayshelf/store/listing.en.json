@@ -1,0 +1,47 @@
+{
+  "title": "Dayshelf: Daily Planner Panel, Calendar & Taskbar",
+  "shortTitle": "Dayshelf",
+  "shortDescription": "Your day, one click away. Dayshelf is a warm, rounded bar for Windows 11 with a day page behind it: a big clock, the week, your events, to-do list, timer, notes and music in one column. It stands in for the taskbar while it runs, with a Start menu, search and clipboard history in 22 colour skins. Free, with no account and no advertising.",
+  "description": "Most days are spread over many windows: a calendar here, a list there, a timer on the phone. Dayshelf puts them on one page that opens from the bar on your screen and closes again when you have seen enough.\n\nIt is made for Windows 11. While Dayshelf runs, its bar stands where the taskbar was. When you quit it, the taskbar comes back.\n\n■ THE DAY PAGE\n• A large clock with the date at the top, so the first look answers the first question\n• The week as a row of round days. Click one to see what is planned, or unfold the whole month\n• Today's events under it, in the order they come\n• The song that plays, with its cover and the buttons you need\n• A timer, and a focus mode that keeps notifications away while you work\n• Three tabs at the foot of the page for your tasks, your notifications and the things you put aside\n\n■ WRITE IT THE WAY YOU SAY IT\n• \"Call Mia tomorrow at 4 pm\" becomes an event at the right time\n• Tick off what is done, and keep short notes next to it\n• Add the address of a calendar you already use, and its events appear in the same list\n\n■ CALENDARS OF THE WORLD\n• Show a second date under each day: the lunar calendar of Vietnam, China or Korea, or the Persian, Islamic or Hebrew calendar\n• Weather for your town beside it, hour by hour and for the coming days\n\n■ A BAR THAT STAYS FRIENDLY\n• Your apps in a rounded bar at the foot, the head or the side of the screen\n• Rest the pointer on an app to see its windows live, and drag one to where you want it\n• A small pill in the middle tells you about the next event, the timer that runs, the music, or a microphone that is switched on\n• On a small laptop the bar can step aside until you need it\n\n■ FIND THINGS QUICKLY\n• A Start menu with the apps you pin, in folders if you like\n• One search field for apps, files, settings and quick sums\n• Alt + Tab with pictures of your windows, which you can filter by typing\n\n■ WHAT YOU COPIED THIS MORNING\n• Press Win + V to see texts, links, colours, files and pictures again\n• Search the list, pin what you need every day, and paste with Enter\n• Take the text out of a picture, or hand a link to your phone as a QR code\n\n■ SMALL SWITCHES IN ONE PLACE\n• Wi-Fi, Bluetooth, sound, brightness, night light and power mode\n• Make one app quieter without touching the others\n• Remove a USB stick safely\n\n■ COLOURS FOR YOUR MOOD\n• 22 skins. Dayshelf starts in Peach; Garden, Blush, Clay, Sunny and Herb are a click away\n• Each one has a light side for the morning and a dark side for the evening\n• Colours can also come from your wallpaper\n\n■ COMFORTABLE FOR EVERYONE\n• Use it with the mouse, by touch, or with the keyboard alone\n• Names for screen readers, support for contrast themes, and no movement if you have turned animations off\n• 40 languages, also from right to left\n\n■ YOUR DAY IS YOUR OWN\n• There is no account, no advertising and no collecting of usage statistics\n• Tasks, notes, settings and the search index stay on your computer. The list of what you copied is encrypted for your Windows account\n• Dayshelf goes online only for what you switch on: the weather, the words of a song, a calendar address\n• It has to see key presses to answer its shortcuts. What you type is neither kept nor sent\n\n■ GOOD TO KNOW\nWhich computers does it run on?\nWindows 11, 64-bit (x64). Administrator rights are not needed.\n\nHow do I get my taskbar back?\nRight-click the bar and choose Quit. Dayshelf only hides the taskbar and changes no files of Windows.\n\nWill it open by itself in the morning?\nOnly if you ask it to in the settings.\n\nCan I use only a part of it?\nYes. Every shortcut, the Windows key included, can be given back to Windows.\n\nAre there limits?\nVirtual desktops and Win + Tab stay with Windows. While a program that runs as administrator is in front, some shortcuts open what Windows has.\n\n■ FREE SOFTWARE\nDayshelf is a modified version of Smooth, a program by other authors, under the GNU General Public License 3.0. You find the licence and the address of the complete source code under Settings > About. Dayshelf is an independent project and is not connected with Microsoft or with the authors of Smooth.",
+  "releaseNotes": "Hello from the first version of Dayshelf.\n• The day page: clock, week, events, music, timer and tasks in one column\n• Events written the way you say them\n• Lunar and other second calendars, and the weather\n• A rounded bar with live windows, Start menu, search and clipboard history\n• 22 colour skins for the morning and the evening\n• 40 languages",
+  "features": [
+    "Day page with clock, week and events",
+    "To-do list you can tick off",
+    "Write events in your own words",
+    "Week at a glance, or the whole month",
+    "Lunar, Persian, Islamic and Hebrew dates",
+    "Events from a calendar address you add",
+    "Timer and stopwatch",
+    "Focus mode that holds notifications back",
+    "Short notes beside your tasks",
+    "Music with cover and buttons",
+    "Weather for the hours and days ahead",
+    "Rounded bar in place of the taskbar",
+    "Reminder of the next event in the bar",
+    "Live pictures of open windows",
+    "Start menu with folders",
+    "One search for apps, files and sums",
+    "See again what you copied, with Win + V",
+    "Sound level for each app",
+    "22 skins with a light and a dark side",
+    "Free, without account or advertising"
+  ],
+  "captions": [
+    "Your day on one page, in the Peach skin",
+    "Unfold the whole month when you plan ahead",
+    "Notifications wait in their own tab",
+    "Find again what you copied",
+    "22 skins for bright mornings and quiet evenings",
+    "Your apps in the Start menu",
+    "Small switches in one place"
+  ],
+  "keywords": [
+    "daily planner",
+    "calendar",
+    "to-do list",
+    "taskbar",
+    "focus timer",
+    "lunar calendar",
+    "desktop widgets"
+  ]
+}

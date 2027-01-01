@@ -9,6 +9,7 @@ use smooth_core::color::Palette;
 use smooth_core::config::*;
 use smooth_core::date::minutes;
 use smooth_core::i18n::{capital, english, percent, plural, tr, weekday_alone};
+use smooth_core::pro;
 use smooth_core::release::Version;
 use smooth_core::search::mentions;
 use smooth_core::skin;
@@ -38,6 +39,7 @@ fn page(p: Page) -> (char, &'static str) {
         Page::Keys => (g::KEYBOARD, tr("Shortcuts")),
         Page::Ai => (g::BOLT, tr("AI limits")),
         Page::Feeds => (g::GLOBE, tr("Weather and accounts")),
+        Page::Pro => (g::STAR, tr("Pro")),
         Page::Privacy => (g::SHIELD, tr("Privacy")),
         Page::About => (g::INFO, tr("About")),
     }
@@ -358,6 +360,9 @@ fn keys_of(p: Page) -> &'static [&'static str] {
             "look.corners",
             "look.border",
             "look.skin",
+            "look.own_accent",
+            "look.own_glass",
+            "look.turns",
             "look.accent",
             "look.font",
             "look.animations",
@@ -486,7 +491,8 @@ fn keys_of(p: Page) -> &'static [&'static str] {
         Page::Keys => &["general.win_key", "general.alt_tab", "general.media_keys", "general.clips_key", "general.search_key", "switcher.same_app"],
         Page::Ai => &["ai.t3", "ai.claude", "ai.codex", "ai.ask_claude", "ai.ask_codex", "ai.orca", "ai.number", "ai.both", "ai.count", "ai.detail", "ai.grouped", "ai.warn"],
         Page::Feeds => &["weather.units", "weather.air"],
-        Page::Privacy => &["feeds.clipboard", "feeds.skip_secrets", "feeds.forget_days", "feeds.remember"],
+        Page::Pro => &[],
+        Page::Privacy => &["general.share_usage", "feeds.clipboard", "feeds.skip_secrets", "feeds.forget_days", "feeds.remember"],
         Page::About => &["general.updates"],
     }
 }
@@ -522,6 +528,7 @@ fn page_rows(l: &mut List, p: Page) {
         Page::Keys => keys(l),
         Page::Ai => ai(l),
         Page::Feeds => feeds(l),
+        Page::Pro => pro_page(l),
         Page::Privacy => privacy(l),
         Page::About => about(l),
     }
@@ -1345,7 +1352,7 @@ fn privacy(l: &mut List) {
     let st = l.ui.st;
     let cfg = &st.cfg;
     l.section(tr("What stays here"));
-    l.note(tr("There is no account and no tracking. Notes, clipboard and screen time live in one folder on this PC and are never sent anywhere."));
+    l.note(tr("There is no account. Notes, clipboard and screen time live in one folder on this PC and are never sent anywhere."));
     l.note(tr("Login codes are forgotten when Smooth closes, unless you pin one. Notifications are only read while the home panel, the pill or login codes need them."));
     l.toggle(tr("Remember what I copy"), tr("Passwords from password managers are always skipped"), cfg.feeds.clipboard, |c| c.feeds.clipboard ^= true);
     if cfg.feeds.clipboard {
@@ -1360,11 +1367,16 @@ fn privacy(l: &mut List) {
     );
     l.section(tr("What goes online"));
     l.note(if !crate::update::on() {
-        tr("Nothing goes online unless you switch it on: weather (Open-Meteo), calendars at the addresses you add, public contributions from GitHub. Web searches open in your browser.")
+        tr("These go online only if you switch them on: weather (Open-Meteo), calendars at the addresses you add, public contributions from GitHub. Web searches open in your browser.")
     } else {
         tr("GitHub is asked for new versions, unless you switch that off. The rest only if you switch it on: weather (Open-Meteo), calendars at the addresses you add, public contributions from GitHub. Web searches open in your browser.")
     });
     l.note(tr("Lyrics come from lrclib.net, also only if you switch them on. It is told the title and the artist of each song, once."));
+    if pro::on() {
+        l.toggle(tr("Count this PC"), tr("Once a day, under a random number"), cfg.general.share_usage, |c| c.general.share_usage ^= true);
+        l.note(tr("It sends the version of the app, the version of Windows, the kind of PC, its language and country, and whether it has Pro. Never your name, files or what you do. Switched off, what was sent is deleted."));
+        l.note(tr("Buying Pro opens the page of Polar in your browser. Your licence key is checked at fighttech.vn when the app starts."));
+    }
     l.button(tr("Your data"), "", tr("Open folder"), Act::Url(smooth_platform::util::data_dir().to_string_lossy().into_owned()));
     l.button(tr("Settings in a file"), tr("For another PC or to be safe. The addresses of your calendars are in it too"), tr("Save…"), Act::KeepSettings);
     l.button(tr("Settings from a file"), tr("Takes the place of what is set now"), tr("Load…"), Act::LoadSettings);
@@ -1390,7 +1402,7 @@ fn about(l: &mut List) {
         l.toggle(tr("Look for new versions"), tr("Asks GitHub a few times a day; nothing is installed by itself"), cfg.general.updates, |c| c.general.updates ^= true);
     }
     l.button(tr("Source code"), &tr("Made from {}, the work of its own authors").replace("{}", brand::MADE_FROM), tr("Open"), Act::Url(brand::SOURCE.into()));
-    l.note(tr("Free software under the GPL 3.0 licence. An independent project, not connected with Microsoft."));
+    l.note(tr("Open source under the GPL 3.0 licence. An independent project, not connected with Microsoft."));
     l.button(tr("Quit"), tr("The Windows taskbar comes back at once"), tr("Quit"), Act::Quit);
 }
 
@@ -1405,12 +1417,15 @@ fn skins(l: &mut List) {
     l.section(tr("Skins"));
     let names = skin::ALL.map(|s| s.name).join(" ");
     if !l.wanted(tr("Skins"), &names) {
-        return;
+        return skin_extras(l);
     }
-    let all: Vec<_> = std::iter::once(None).chain(skin::ALL.iter().map(Some)).collect();
+    let look = &l.ui.st.cfg.look;
+    let mut mine = skin::Skin::own(look.own_accent, look.own_glass);
+    mine.name = tr("Your own");
+    let all: Vec<_> = std::iter::once(None).chain(skin::ALL.iter().map(Some)).chain([Some(&mine)]).collect();
     let area = l.a.cut_top(all.len().div_ceil(ACROSS) as f32 * (TALL + GAP) + 4.0);
     if l.dry {
-        return;
+        return skin_extras(l);
     }
     let st = l.ui.st;
     let c = l.ui.c;
@@ -1424,7 +1439,9 @@ fn skins(l: &mut List) {
             None => Palette::new(c.dark, st.accent, 0.95),
         };
         let (id, name) = s.map_or(("", tr("Automatic")), |s| (s.id, s.name));
-        let on = st.cfg.look.skin == id;
+        // One that came from a file while Pro was there is not what is painted now.
+        let locked = !st.pro.open && !id.is_empty() && !pro::free(id);
+        let on = st.cfg.look.skin == id && !locked;
         l.ui.plate(r, ROW_RADIUS, p.solid);
         let ring = if on { (2.0, p.accent) } else { (1.0, p.line) };
         l.ui.p.stroke(r.inset(ring.0 / 2.0, ring.0 / 2.0), ROW_RADIUS - ring.0 / 2.0, ring.0, ring.1);
@@ -1432,10 +1449,84 @@ fn skins(l: &mut List) {
         l.ui.p.circle(dot, r.cy(), 9.0, p.accent);
         if on {
             l.ui.p.icon(g::CHECK, rect(dot - 9.0, r.cy() - 9.0, 18.0, 18.0), 10.0, p.on_accent);
+        } else if locked {
+            l.ui.p.icon(g::LOCK, rect(dot - 9.0, r.cy() - 9.0, 18.0, 18.0), 10.0, p.on_accent);
         }
         let words = rect(if st.rtl { r.x + 8.0 } else { r.x + 36.0 }, r.y, r.w - 44.0, r.h);
         l.ui.text(name, words, 12.5, 600, p.text);
+        if locked {
+            l.ui.spot(r, name, ROW_RADIUS, Act::Open(What::Settings(Page::Pro))).detail = tr("Part of Pro").into();
+            continue;
+        }
         l.ui.spot(r, name, ROW_RADIUS, Act::Set(Rc::new(move |c| c.look.skin = id.into()))).role = Role::Radio(on);
+    }
+    skin_extras(l);
+}
+/// Mixing a skin and changing it every day.
+fn skin_extras(l: &mut List) {
+    let st = l.ui.st;
+    let look = &st.cfg.look;
+    if st.pro.open && look.skin == skin::OWN && !look.turns {
+        let degrees = |v: f32| format!("{}°", v.round());
+        l.amount(tr("Colour of buttons"), &degrees(look.own_accent), look.own_accent / 360.0, Slide::OwnAccent);
+        l.amount(tr("Colour of the glass"), &degrees(look.own_glass), look.own_glass / 360.0, Slide::OwnGlass);
+    }
+    let (title, sub) = (tr("Another skin every day"), tr("They take turns, a new one each morning"));
+    if st.pro.open {
+        l.toggle(title, sub, look.turns, |c| c.look.turns ^= true);
+    } else {
+        l.button(title, sub, tr("Part of Pro"), Act::Open(What::Settings(Page::Pro)));
+    }
+}
+
+/// What Pro is, what it costs, and the key for those who have it.
+fn pro_page(l: &mut List) {
+    let st = l.ui.st;
+    let p = &st.pro;
+    if !pro::on() {
+        return l.note(tr("Everything is open in this version."));
+    }
+    let day = |d: smooth_core::date::Date| st.long_date(d);
+    let named = |plan: &str| match plan {
+        "monthly" => tr("Every month"),
+        "yearly" => tr("Every year"),
+        _ => tr("For ever"),
+    };
+    l.section(tr("Pro"));
+    let extra = (skin::ALL.len() - pro::FREE.len()).to_string();
+    l.note(&tr("Opens {} more skins, a skin in your own two colours, and another skin every day. Everything else stays free.").replace("{}", &extra));
+    if p.open {
+        let until = p.kept.last_day().map_or(String::new(), |d| tr("Until {}").replace("{}", &day(d)));
+        l.button(named(&p.kept.plan), &until, tr("See the skins"), Act::Open(What::Settings(Page::Look)));
+        l.button(tr("Your licence key"), tr("It works on up to 3 PCs"), tr("Copy"), Act::Copy(p.kept.key.clone()));
+        l.note(tr("Thank you! Every skin is open now."));
+        if let pro::Stage::Failed(t) = p.stage {
+            l.note(crate::pro::trouble(t));
+        }
+        return;
+    }
+    for plan in &p.plans {
+        let sub = match plan.id.as_str() {
+            "monthly" | "yearly" => tr("Renews by itself until you cancel it"),
+            _ => tr("Paid once"),
+        };
+        l.button(&format!("{} · {}", named(&plan.id), plan.price), sub, tr("Buy"), Act::Buy(plan.id.clone()));
+    }
+    match p.stage {
+        pro::Stage::Rest if p.plans.is_empty() => l.button(tr("Prices"), "", tr("Load"), Act::Plans),
+        pro::Stage::Rest => {}
+        pro::Stage::Loading => drop(l.row(tr("Asking for the prices…"), "", 0.0)),
+        pro::Stage::Opening => drop(l.row(tr("Opening the page to pay on…"), "", 0.0)),
+        pro::Stage::Waiting => drop(l.row(tr("Waiting for the payment"), tr("Pay in your browser. Pro opens here by itself."), 0.0)),
+        pro::Stage::Checking => drop(l.row(tr("Checking the key…"), "", 0.0)),
+        pro::Stage::Failed(t) if p.plans.is_empty() => l.button(tr("Prices"), crate::pro::trouble(t), tr("Look again"), Act::Plans),
+        pro::Stage::Failed(t) => l.note(crate::pro::trouble(t)),
+    }
+    l.note(tr("Card, Apple Pay or Google Pay, on the secure page of Polar. The receipt and your key come by e-mail. Money back within 14 days."));
+    l.section(tr("I have a licence key"));
+    l.field(tr("Licence key"), tr("It works on up to 3 PCs"), Field::Licence, tr("Paste it here"));
+    if !st.draft(Field::Licence).trim().is_empty() {
+        l.button(tr("Open Pro with this key"), "", tr("Open"), Act::Submit(Field::Licence));
     }
 }
 

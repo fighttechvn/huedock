@@ -17,7 +17,19 @@ fn wide(name: &str, text: String) -> String {
 }
 fn constants(b: &brand::Brand) -> String {
     let mut s = String::new();
-    for (name, key) in [("NAME", "name"), ("COMPANY", "company"), ("UPDATES", "updates"), ("SOURCE", "source"), ("SKIN", "skin"), ("HOME", "home"), ("PREFIX", "prefix"), ("ID", "exe")] {
+    for (name, key) in [
+        ("NAME", "name"),
+        ("COMPANY", "company"),
+        ("UPDATES", "updates"),
+        ("SOURCE", "source"),
+        ("SKIN", "skin"),
+        ("HOME", "home"),
+        ("PREFIX", "prefix"),
+        ("ID", "exe"),
+        ("PRODUCT", "product"),
+        ("TRACKING", "tracking"),
+        ("API", "api"),
+    ] {
         s += &format!("pub const {name}: &str = {:?};\n", b.get(key));
     }
     s += &format!("pub const EXE: &str = {:?};\n", format!("{}.exe", b.get("exe")));

@@ -57,6 +57,10 @@ fn measure_every(on_bar: bool, opened: bool, game: bool, looks: u32) -> Option<u
 /// Things that happen at a time.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Tick {
+    /// Has Pro been paid for?
+    Orders,
+    /// Who uses this, counted once a day.
+    Usage,
     Minute,
     Second,
     /// The next second on the clock of the bar.
@@ -573,6 +577,7 @@ impl App {
             a.after(Tick::Save, 1000);
         }
         crate::clips::sweep(&a.st.stash);
+        a.pro_load();
         a.look();
         a.windows();
         a.build()?;
@@ -603,6 +608,7 @@ impl App {
         a.look_at_keyboard();
         a.look_for_drives();
         a.arrived();
+        a.pro_start();
         if !a.st.cfg.general.welcomed && !run.hands_off {
             a.open(What::Welcome(0), None, None);
         }
@@ -905,7 +911,9 @@ impl App {
                     if !self.st.cfg.feeds.github.is_empty() {
                         self.later(Tick::Github, 0);
                     }
+                    self.pro_day();
                 }
+                self.look_at_licence();
                 self.power();
                 self.look_at_keyboard();
                 self.screen_time();
@@ -1119,6 +1127,8 @@ impl App {
                     self.after(Tick::Agents, self.pause());
                 }
             }
+            Tick::Orders => self.ask_orders(),
+            Tick::Usage => self.count_usage(),
             Tick::Update => {
                 if self.st.cfg.general.updates && crate::update::on() {
                     if !self.st.update.busy() {
@@ -1890,6 +1900,7 @@ impl App {
             // Not at once, as many write in pieces.
             Msg::MoreLimits => self.after(Tick::Limits, 1000),
             Msg::Release(a) => self.newest(a),
+            Msg::Pro(h) => self.heard(h),
             Msg::Fetched(v) => {
                 if st.update.busy() {
                     st.update.stage = Stage::Fetching(v);
@@ -2835,8 +2846,12 @@ impl App {
                 self.st.top.clear();
                 self.later(Tick::Stats, 0);
             }
-            What::Settings(_) => {
+            What::Settings(p) => {
+                if matches!(p, Page::Pro) {
+                    self.load_plans();
+                }
                 self.st.drafts.remove(&Field::Find);
+                self.st.drafts.remove(&Field::Licence);
                 let c = &self.st.cfg;
                 for (f, t) in [(Field::Name, &c.general.name), (Field::Words, &c.pill.words), (Field::Engine, &c.search.own), (Field::Github, &c.feeds.github)] {
                     self.st.drafts.insert(f, TextBox::new(t));
@@ -3590,6 +3605,9 @@ impl App {
         if was.ai != now.ai {
             self.watch_sources();
             self.after(Tick::Limits, 0);
+        }
+        if (now.general.share_usage, now.general.welcomed) != (was.general.share_usage, was.general.welcomed) {
+            self.later(Tick::Usage, 2000);
         }
         if now.general.updates && !was.general.updates {
             self.look_for_update();
