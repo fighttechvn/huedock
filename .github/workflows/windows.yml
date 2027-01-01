@@ -1,7 +1,7 @@
 name: windows
 on:
   push:
-    branches: [main]
+    branches: [main, uat]
   pull_request:
   workflow_dispatch:
 
@@ -78,3 +78,13 @@ jobs:
           Compress-Archive shots/* out/shots.zip -Force
           gh release create $tag --draft --target ${{ github.sha }} --title "Build $env:VERSION" --notes "Not for passing on: unsigned, made by the workflow." (Get-ChildItem out | ForEach-Object FullName)
           if ($LASTEXITCODE) { throw "No release" }
+
+      # Only the branch uat sends anything to the Store, and only for an app whose first submission was made by hand.
+      - name: Submit the update to the Store
+        if: ${{ github.event_name == 'push' && github.ref_name == 'uat' }}
+        env:
+          STORE_APP_ID: ${{ vars.STORE_APP_ID }}
+          STORE_TENANT_ID: ${{ secrets.MSSTORE_TENANT_ID }}
+          STORE_CLIENT_ID: ${{ secrets.MSSTORE_CLIENT_ID }}
+          STORE_CLIENT_SECRET: ${{ secrets.MSSTORE_CLIENT_SECRET }}
+        run: ./packaging/store-submit.ps1 -Brand Huedock -Msix "publish/Huedock/msix/huedock-$env:VERSION.0.msix"

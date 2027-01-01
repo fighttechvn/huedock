@@ -40,7 +40,7 @@ $LANGUAGES$
         <desktop:Extension Category="windows.startupTask" Executable="$EXE$.exe" EntryPoint="Windows.FullTrustApplication">
           <desktop:StartupTask TaskId="AutoStart" Enabled="false" DisplayName="$APP_NAME$" />
         </desktop:Extension>
-        <!-- For "--restore" and "--quit" from a terminal. -->
+        <!-- Its name works in a terminal, for the options "restore" and "quit". -->
         <uap3:Extension Category="windows.appExecutionAlias" Executable="$EXE$.exe" EntryPoint="Windows.FullTrustApplication">
           <uap3:AppExecutionAlias>
             <desktop:ExecutionAlias Alias="$EXE$.exe" />

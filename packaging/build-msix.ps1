@@ -31,6 +31,8 @@ $layout = Join-Path $out "layout"
 if (Test-Path $out) { Remove-Item -Recurse -Force $out }
 New-Item -ItemType Directory -Force "$layout/Assets" | Out-Null
 
+[xml](Get-Content (Join-Path $PSScriptRoot "Package.appxmanifest") -Raw -Encoding utf8) | Out-Null # before the long build
+
 $env:BRAND = $Brand
 Push-Location $root
 try { cargo build --release --locked -p smooth-shell; if ($LASTEXITCODE) { throw "cargo build failed" } }

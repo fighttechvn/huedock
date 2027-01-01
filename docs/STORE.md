@@ -17,6 +17,11 @@
 4. Privacy address: a page with the text below. Category: Personalization.
 5. Paste the reasons for the capabilities and the notes for the testers, fill in the age rating, submit.
 
+## Updates
+
+Once the first submission is published: set the variable `STORE_APP_ID` and the secrets `MSSTORE_TENANT_ID`, `MSSTORE_CLIENT_ID` and
+`MSSTORE_CLIENT_SECRET` in the repository, change `releaseNotes` in the listings, and push to `uat`. Nothing else submits.
+
 ## Why the capabilities
 
 | | |

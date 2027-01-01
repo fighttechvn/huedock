@@ -1200,6 +1200,33 @@ mod tests {
         // Only the first day counts, also when it is today.
         assert_eq!(p("Today read the Monday report"), Some(("read the Monday report".into(), t)));
     }
+    /// The Store shows one event and one sum to type, in every language: both have to work.
+    #[test]
+    fn what_the_store_listings_say() {
+        let t = Date::new(2026, 12, 24);
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../brands/Huedock/store");
+        let (mut read_all, mut wrong) = (0, Vec::new());
+        for file in std::fs::read_dir(dir).unwrap().flatten().map(|f| f.path()).filter(|f| f.extension().is_some_and(|e| e == "json")) {
+            let lang = file.file_stem().unwrap().to_str().unwrap().trim_start_matches("listing.").replace("zh", "zh-cn");
+            let text: serde_json::Value = serde_json::from_slice(&std::fs::read(&file).unwrap()).unwrap();
+            let text = text["description"].as_str().unwrap();
+            let words = say(&[&lang]);
+            let inside = |l: &str| l.split(['"', '“', '”', '„', '«', '»', '「', '」']).nth(1).map(str::to_string);
+            let event = text.lines().filter(|l| l.contains("3") || l.contains("15")).filter_map(inside).find_map(|e| read(&words, &e, t, t)).map(|e| (e.day, e.minutes));
+            if event != Some((t.add(1), Some(900))) {
+                wrong.push(format!("{lang}: event {event:?}"));
+            }
+            let line = text.lines().find(|l| l.contains("+ 90")).unwrap();
+            let before = line.split("+ 90").next().unwrap();
+            // The word for today is the last one or the last two before the plus.
+            let works = before.char_indices().any(|(i, _)| total(&words, &format!("{}+ 90", &before[i..]), t) == Some(Sum::Day(t.add(90))));
+            if !works {
+                wrong.push(format!("{lang}: sum {line}"));
+            }
+            read_all += 1;
+        }
+        assert!(read_all >= 17 && wrong.is_empty(), "{read_all} {wrong:#?}");
+    }
     #[test]
     fn sums_with_days() {
         // A Thursday.

@@ -1,0 +1,48 @@
+{
+  "title": "Huedock: Barra de tareas, menú Inicio y temas",
+  "shortTitle": "Huedock",
+  "shortDescription": "Un dock redondeado para Windows 11 en 22 aspectos de color. Huedock ocupa el lugar de la barra de tareas mientras está abierto y trae un menú Inicio con búsqueda, configuración rápida, historial del portapapeles, selector de ventanas, clima, calendario y un panel de inicio, todos con el aspecto que elijas, en claro y en oscuro. Sin cuentas, sin publicidad y sin permisos de administrador. Sal de Huedock y tu barra de tareas de Windows vuelve al instante.",
+  "description": "Huedock pone un dock suave y redondeado donde estaba la barra de tareas de Windows 11, y te deja elegir sus colores. Escoge uno de los 22 aspectos, desde el azul sereno de Harbor hasta el intenso Volt, y la barra, el menú Inicio, la configuración rápida, el calendario y todos los paneles cambian a la vez, en claro y en oscuro.\n\nNada de Windows se sustituye para siempre. Sal de Huedock y tu barra de tareas vuelve al instante.\n\n■ 22 ASPECTOS DE COLOR\n• Azules y violetas, verdes, naranjas y rosas cálidos, amarillos y un grafito discreto\n• Cada aspecto tiene una versión clara y otra oscura, pensadas para que el texto se lea bien\n• O deja que los colores sigan a tu fondo de pantalla, o elige tu propio color de énfasis\n• Se respetan los temas de contraste de Windows: fondos lisos y contornos claros\n\n■ UN DOCK QUE MUESTRA LO QUE ESTÁ PASANDO\n• Colócalo abajo, arriba o en vertical a un lado de la pantalla, en un monitor o en todos\n• Los iconos crecen al pasar el puntero y las ventanas muestran vistas previas en vivo\n• Arrastra una vista previa para llevar la ventana adonde quieras, incluso a otra pantalla\n• Deja que el dock se oculte solo, siempre o únicamente cuando una ventana llegue hasta él\n• Ancla aplicaciones, ordénalas arrastrando y abre archivos soltándolos sobre una aplicación\n\n■ LA PÍLDORA DEL CENTRO\n• Muestra lo que importa ahora: la canción que suena, un temporizador en marcha, tu próximo evento, una notificación, un cambio de volumen\n• Te avisa cuando se está usando un micrófono o una cámara\n• Haz clic en ella y se convierte en el panel de inicio, con reproductor, temporizador, cronómetro, modo Enfoque, lista de tareas, notificaciones y calendario\n• Escribe \"Dentista mañana a las 3 de la tarde\" y el evento ya está ahí\n\n■ MENÚ INICIO Y BÚSQUEDA\n• Se abre con la tecla Windows\n• Encuentra aplicaciones, archivos, ajustes y herramientas de Windows, y hace cálculos como hoy + 90\n• Perdona un desliz de los dedos y recuerda lo que elegiste antes\n• Aplicaciones ancladas en el orden que te guste, en carpetas si quieres, y todas las aplicaciones en mosaico o en lista\n• Búsqueda en la web con el buscador que elijas\n\n■ HISTORIAL DEL PORTAPAPELES CON WIN + V\n• Textos, enlaces, colores, archivos e imágenes que de verdad se ven\n• Escribe para buscar y pulsa Enter para pegar donde estabas escribiendo\n• Conserva lo que usas a menudo y decide cuánto tiempo se guarda el resto\n• Copia el texto de una imagen o convierte un enlace en un código QR para tu teléfono\n• La lista se guarda solo en tu equipo, cifrada para tu cuenta de Windows\n\n■ CONFIGURACIÓN RÁPIDA\n• Wi-Fi, Bluetooth, salida de sonido, brillo, modo de energía, luz nocturna y cuentagotas en un solo panel\n• Un volumen propio para cada aplicación\n• Elige los mosaicos que necesitas y ordénalos\n• Expulsa una memoria USB o un disco externo desde el mismo sitio\n\n■ SELECTOR DE VENTANAS\n• Alt + Tab con imágenes en vivo de tus ventanas\n• Escribe para filtrar, pulsa un número para saltar, pulsa Supr para cerrar\n\n■ CLIMA, CALENDARIO Y NOTAS\n• El clima de la ciudad que escribas, por horas y por días\n• Una vista mensual que puede mostrar un segundo calendario bajo los días: persa, islámico, hebreo o el calendario lunar de China, Vietnam o Corea\n• Pequeñas notas siempre a mano\n\n■ PARA TODAS LAS MANOS Y TODOS LOS OJOS\n• Todo se puede usar con el teclado y tiene nombre para los lectores de pantalla\n• Sin movimiento cuando las animaciones están desactivadas, y un estilo tranquilo sin rebotes\n• Funciona con el tacto: toca, mantén pulsado para ver un menú, empuja una lista para desplazarla\n• 40 idiomas, con la disposición invertida para el árabe y el persa\n\n■ FÁCIL DE DEJAR\n• No hacen falta permisos de administrador\n• Cada atajo se puede devolver a Windows en la configuración\n• Haz clic derecho en el dock, elige Salir y la barra de tareas de Windows vuelve\n\n■ PRIVACIDAD\n• Sin cuentas, sin publicidad, sin estadísticas de uso\n• Los ajustes, las notas, la lista del portapapeles y el índice de búsqueda se quedan en tu equipo\n• Internet solo se usa para lo que tú actives, como el clima, la letra de una canción o la dirección de un calendario que añadas\n• Para responder a sus atajos, Huedock ve las teclas que pulsas. Nada de lo que escribes se guarda ni se envía\n\n■ PREGUNTAS Y RESPUESTAS\n¿Cambia archivos de Windows?\nNo. Huedock oculta la barra de tareas mientras está abierto y la vuelve a mostrar cuando se cierra.\n\n¿Se inicia con Windows?\nSolo si lo activas.\n\n¿Puedo conservar el menú Inicio de Windows?\nSí. Desactiva la tecla Windows en la configuración de Huedock y abrirá lo que abría siempre.\n\n¿Qué necesita?\nWindows 11 en un equipo de 64 bits (x64).\n\n¿Qué no hace?\nLos escritorios virtuales y la vista de Win + Tab siguen siendo de Windows. Mientras un programa que se ejecuta como administrador está en primer plano, Windows conserva sus teclas, así que algunos atajos abren lo que trae Windows.\n\n■ CÓDIGO ABIERTO\nHuedock es una versión modificada de Smooth, un programa de otros autores, y se distribuye bajo la licencia GNU General Public License 3.0. La licencia y la dirección del código fuente completo están en Configuración > Acerca de. Huedock es un proyecto independiente y no tiene relación con Microsoft ni con los autores de Smooth.",
+  "releaseNotes": "La primera versión de Huedock.\n• 22 aspectos de color, cada uno con una versión clara y otra oscura\n• Un dock en cualquier borde de la pantalla, con vistas previas de las ventanas en vivo\n• Menú Inicio y búsqueda, configuración rápida, historial del portapapeles y selector de ventanas\n• Panel de inicio con reproductor, temporizador, lista de tareas, notificaciones y calendario\n• Clima, calendario lunar y otros segundos calendarios, pequeñas notas\n• 40 idiomas, control con el teclado y nombres para lectores de pantalla",
+  "features": [
+    "22 aspectos de color en claro y oscuro",
+    "Dock abajo, arriba o a un lado",
+    "Colores que siguen a tu fondo de pantalla",
+    "Vistas previas en vivo que puedes arrastrar",
+    "Menú Inicio con aplicaciones ancladas y carpetas",
+    "Búsqueda de aplicaciones, archivos, ajustes y cálculos",
+    "Historial del portapapeles con imágenes",
+    "Copia el texto de una imagen",
+    "Configuración rápida con los mosaicos que elijas",
+    "Un volumen para cada aplicación",
+    "Alt + Tab con ventanas en vivo",
+    "Panel de inicio con reproductor de música",
+    "Temporizador, cronómetro y modo Enfoque",
+    "Lista de tareas y pequeñas notas",
+    "Calendario con fechas lunares y otros segundos calendarios",
+    "Clima por horas y por días",
+    "Funciona en varios monitores",
+    "Control con teclado y nombres para lectores de pantalla",
+    "40 idiomas",
+    "Sin cuentas y sin publicidad"
+  ],
+  "captions": [
+    "El dock y el panel de inicio con el aspecto Lilac",
+    "Menú Inicio con tus aplicaciones ancladas",
+    "Busca aplicaciones, archivos, ajustes y cálculos",
+    "Elige uno de los 22 aspectos, claro u oscuro",
+    "Configuración rápida con los mosaicos que necesitas",
+    "Tu mes, con un segundo calendario si quieres",
+    "El clima por horas y por días",
+    "Cambia entre ventanas en vivo"
+  ],
+  "keywords": [
+    "barra de tareas",
+    "dock para windows",
+    "menú inicio",
+    "personalizar escritorio",
+    "temas para windows",
+    "historial del portapapeles",
+    "lanzador de aplicaciones"
+  ]
+}
