@@ -42,7 +42,14 @@ Brands and skins: [brands/README.md](brands/README.md). The Store: [docs/STORE.m
 
 ## Privacy
 
-No telemetry, no account. Nothing talks to the network until you switch it on:
+No account and no advertising. These talk to fighttech.vn by themselves:
+
+| | |
+|---|---|
+| Daily count | once a day after the welcome pages: a random number for the installation, versions of the program and of Windows, maker, model, processor, memory and graphics, language, region, time zone, and whether it has Pro. *Settings > Privacy > Count this PC* switches it off and deletes what was sent |
+| Pro | prices when you open that page; with a licence key, a check of the key with a random number for the PC when the program starts |
+
+Everything else waits until you switch it on:
 
 | | |
 |---|---|
