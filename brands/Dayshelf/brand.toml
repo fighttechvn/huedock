@@ -10,8 +10,8 @@ home = "journal"
 product = "dayshelf"
 tracking = "trangduongstudio"
 api = "https://fighttech.vn/api/v1/"
-# From Partner Center > Product identity, once the name is reserved. Until then the package is only good for looking at.
-store_identity = ""
-store_publisher = ""
-store_publisher_name = ""
-store_name = ""
+# From Partner Center > Product identity. Store ID 9P7F5WWRWV1J.
+store_identity = "DuongThiTrang.DayshelfDailyPlannerPanelCalendarTas"
+store_publisher = "CN=E4553A03-35AB-4096-A9B8-DA2046DF76F5"
+store_publisher_name = "Duong Thi Trang"
+store_name = "Dayshelf: Daily Planner Panel, Calendar & Taskbar"
